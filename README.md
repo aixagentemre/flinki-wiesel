@@ -10,14 +10,15 @@ Flinki, ein Wiesel mit Weste und Bleistift, übt mit Kindern Rechnen, Knobeln un
 
 ## Was drin ist
 
-- **25 Spiele in fünf Bereichen:**
+- **31 Spiele in fünf Bereichen:**
   - Rechnen: Zählen, Plus, Minus, Vergleichen, Zahlenreihe, Hüpfen, Sortieren, Einmaleins
   - Knobeln: Muster, Spiegeln, Was fehlt?, Paare finden, Melodie
   - Wörter: erste Buchstaben, Wörter legen, Uhr lesen
-  - Geld: Was ist Geld?, Woher kommt es?, Was ist Gold?, Einkaufen, Sparen, Brauche ich das?
-  - Tiere: Wer frisst was?, Wo wohnt es?, Wer bin ich?
+  - Geld: Was ist Geld?, Woher kommt es?, Was ist Gold?, Warum so teuer?, Einkaufen, Rückgeld, Sparen, Brauche ich das?
+  - Tiere: Wer frisst was?, Wo wohnt es?, Wer bin ich?, Wie viele Beine?, Wer legt Eier?, Was machen Bienen?, Tiere im Winter
 - **Bunte Runde:** mischt alle Bereiche
-- **Mein Wald:** Nach jeder Runde kommt etwas dazu, immer in derselben Reihenfolge. Es gibt keine Zufallspreise und nichts geht verloren
+- **Meine Welt:** Nach jeder Runde kommt etwas dazu, erst im Wald, dann in Savanne, Meer und Eis, immer in derselben Reihenfolge. Es gibt keine Zufallspreise und nichts geht verloren
+- **Arbeitsblätter:** Im Eltern-Bereich lassen sich Blätter zum Rechnen, Zählen und Schreiben drucken, für Kinder ohne eigenes Gerät
 - **Üben, was schwerfällt:** Falsch gelöste Aufgaben kommen nach 1, 3 und 7 Tagen wieder
 - **Aufgaben vom Schulblatt:** Eltern tippen sie ab, Flinki übt sie mit dem Kind
 - **Pause:** Nach 5 bis 20 Minuten verabschiedet sich Flinki, die Zeit stellen Eltern ein
@@ -31,7 +32,7 @@ Flinki, ein Wiesel mit Weste und Bleistift, übt mit Kindern Rechnen, Knobeln un
 | Türkisch | Entwurf, Muttersprachler gesucht |
 | Arabisch | Entwurf, Muttersprachler gesucht |
 
-Das Projekt ist jung (Version 0.4). Es wurde noch nicht mit Lehrkräften oder in Schulen getestet.
+Das Projekt ist jung (Version 0.5). Es wurde noch nicht mit Lehrkräften oder in Schulen getestet.
 
 ## Starten
 
@@ -73,4 +74,4 @@ Am meisten hilft es, eine Sprache zu prüfen oder eine neue hinzuzufügen. Wie d
 
 ## English
 
-Flinki Wiesel is a free learning app for children around six to eight: 25 games about maths, puzzles, words, money and animals. No subscription, no ads, no account, works offline, and progress never leaves the device. English, Turkish and Arabic texts are drafts and need review by native speakers. Code is Apache 2.0, texts and exercises are CC BY-SA 4.0. The mascot, its name and the artwork are not covered by the open licenses, see [FIGUR.md](FIGUR.md).
+Flinki Wiesel is a free learning app for children around six to eight: 31 games about maths, puzzles, words, money and animals. No subscription, no ads, no account, works offline, and progress never leaves the device. English, Turkish and Arabic texts are drafts and need review by native speakers. Code is Apache 2.0, texts and exercises are CC BY-SA 4.0. The mascot, its name and the artwork are not covered by the open licenses, see [FIGUR.md](FIGUR.md).

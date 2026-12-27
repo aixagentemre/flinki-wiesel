@@ -6,7 +6,7 @@ const Aufgaben = (() => {
   const BILDER = ['apfel', 'erdbeere', 'eichel', 'stern', 'pilz', 'blume'];
   const DINGE = ['apfel', 'erdbeere', 'stern', 'sonne', 'mond', 'haus', 'ball', 'fisch', 'katze', 'baum', 'buch', 'schluessel', 'ente', 'zitrone', 'igel', 'hase', 'frosch', 'pilz', 'blume', 'vogel', 'schmetterling'];
   const MUENZEN = [1, 2, 5, 10];
-  const MERKBAR = ['count', 'plus', 'minus', 'compare', 'row', 'times', 'letter', 'own', 'hop', 'clock', 'shop', 'save', 'spell', 'food', 'home', 'who', 'need', 'quiz'];
+  const MERKBAR = ['count', 'plus', 'minus', 'compare', 'row', 'times', 'letter', 'own', 'hop', 'clock', 'shop', 'save', 'spell', 'food', 'home', 'who', 'need', 'quiz', 'change', 'legs', 'eggs'];
   const zahl = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const eins = l => l[zahl(0, l.length - 1)];
   const mische = l => { const x = [...l]; for (let i = x.length - 1; i > 0; i--) { const j = zahl(0, i); [x[i], x[j]] = [x[j], x[i]]; } return x; };
@@ -39,6 +39,9 @@ const Aufgaben = (() => {
       case 'count': x.r = t.a; break;
       case 'row': x.r = t.a + t.b; break;
       case 'save': x.r = t.b - t.a; break; // a gespart, b Preis
+      case 'change': x.r = t.a - t.b; break; // a bezahlt, b Preis
+      case 'legs': { x.r = W.TIERE[t.word].beine; x.options = [x.r, ...mische([0, 2, 4, 6, 8].filter(n => n !== x.r)).slice(0, 2)].sort((p, q) => p - q); return x; }
+      case 'eggs': x.r = W.TIERE[t.word].ei ? 'a' : 'b'; x.options = ['a', 'b']; return x;
       case 'compare': x.r = t.a > t.b ? 'a' : 'b'; x.options = ['a', 'b']; return x;
       case 'letter': x.r = sprache.words[t.word][1]; x.options = buchstaben(x.r, sprache); return x;
       case 'spell': x.letters = mische([...sprache.words[t.word][0]]); return x;
@@ -110,6 +113,10 @@ const Aufgaben = (() => {
 
       case 'shop': return f({ a: zahl(s === 0 ? 2 : s === 1 ? 4 : 11, max), pic: eins(['brot', 'apfel', 'ball', 'buch', 'eisbecher', 'jacke']) });
       case 'save': { const b = zahl(s === 0 ? 3 : s === 1 ? 5 : 11, max); return f({ a: zahl(1, b - 1), b, pic: eins(['ball', 'buch', 'jacke']) }); }
+      case 'change': { const a = [5, 10, 20][s]; return f({ a, b: zahl(s === 2 ? 11 : 1, a - 1), pic: eins(['brot', 'apfel', 'ball', 'buch', 'eisbecher', 'jacke']) }); }
+      // Erst die Gruppe wählen, sonst wäre die Antwort fast immer dieselbe
+      case 'legs': { const n = eins([0, 2, 2, 4, 4, 6, 6]); return f({ word: eins(Object.keys(W.TIERE).filter(k => W.TIERE[k].beine === n)) }); }
+      case 'eggs': { const ja = Math.random() < .5; return f({ word: eins(Object.keys(W.TIERE).filter(k => !!W.TIERE[k].ei === ja)) }); }
       case 'need': return f({ word: eins(Object.keys(W.BEDARF)) });
       case 'food': return f({ word: eins(Object.keys(W.TIERE).filter(k => W.TIERE[k].frisst)) });
       case 'home': return f({ word: eins(Object.keys(W.TIERE).filter(k => W.TIERE[k].wohnt)) });
@@ -148,6 +155,13 @@ const Aufgaben = (() => {
   }
   const faellig = (kasten, jetzt, code) => kasten.filter(k => k.due <= jetzt && (!k.t.lang || k.t.lang === code)).map(k => k.t);
 
-  return { neu, fertig, geschichte, lies, merke, faellig, id, TAG, MUENZEN, DINGE };
+  // Arbeitsblatt zum Ausdrucken: n verschiedene Aufgaben
+  function blatt(g, n, max, sprache, code) {
+    const liste = [], da = new Set();
+    for (let i = 0; i < 400 && liste.length < n; i++) { const t = neu(g, max, sprache, code), k = JSON.stringify([t.a, t.b, t.word]); if (!da.has(k)) { da.add(k); liste.push(t); } }
+    return liste;
+  }
+
+  return { blatt, neu, fertig, geschichte, lies, merke, faellig, id, TAG, MUENZEN, DINGE };
 })();
 if (typeof module !== 'undefined') module.exports = Aufgaben;

@@ -182,6 +182,19 @@ const SPIELFELD = (() => {
       feld: (t, x, h) => `<div class="laden"><span class="ware">${img(t.pic)}<b>${h.num(t.b)}</b></span><span class="glas">${img('spardose')}<b>${h.num(t.a)}</b></span></div>
         <div class="punkte geld">${Array.from({ length: t.b }, (_, i) => `<i class="${i < t.a ? 'an' : h.S.solved ? 'neu' : ''}"></i>`).join('')}</div>`
     },
+    change: {
+      feld: (t, x, h) => `<div class="laden"><span class="ware">${img(t.pic)}<b>${h.num(t.b)}</b></span><span class="gibt"><i class="muenze gross">${h.num(t.a)}</i></span></div>
+        <div class="summe">${h.num(t.a)} − ${h.num(t.b)} = ${h.S.solved ? h.num(t.r) : h.frage}</div>`
+    },
+    legs: {
+      feld: (t, x, h) => `<div class="einzel">${img(t.word)}</div>${h.S.solved ? `<p class="fakt">${h.W().beine[t.r]}</p>` : ''}`,
+      fakt: (t, h) => h.W().beine[t.r]
+    },
+    eggs: {
+      feld: (t, x, h) => `<div class="einzel">${img(t.word)}</div>${h.S.solved ? `<p class="fakt">${h.W().ei[t.r]}</p>` : ''}`,
+      wahl: (n, t, h) => `<small>${n === 'a' ? h.T().eggYes : h.T().eggNo}</small>`,
+      fakt: (t, h) => h.W().ei[t.r]
+    },
     need: {
       feld: t => `<div class="einzel">${img(t.word)}</div>`,
       wahl: (n, t, h) => `<small>${n === 'a' ? h.T().needIt : h.T().wantIt}</small>`

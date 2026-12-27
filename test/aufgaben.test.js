@@ -3,13 +3,13 @@ const A = require('../spielen/aufgaben.js'), SPRACHEN = require('../spielen/spra
 const wurzel = path.join(__dirname, '..', 'spielen');
 const bild = b => assert.ok(fs.existsSync(path.join(wurzel, 'img', b + '.webp')), 'Bild fehlt: ' + b);
 const EINFACH = ['count', 'plus', 'minus', 'compare', 'row', 'times', 'letter'];
-const NEU = ['hop', 'sort', 'pattern', 'mirror', 'missing', 'pairs', 'melody', 'spell', 'clock', 'shop', 'save', 'need', 'food', 'home', 'who'];
+const NEU = ['hop', 'sort', 'pattern', 'mirror', 'missing', 'pairs', 'melody', 'spell', 'clock', 'shop', 'save', 'need', 'food', 'home', 'who', 'change', 'legs', 'eggs'];
 const jede = (spiele, f) => { for (const [code, s] of Object.entries(SPRACHEN)) for (const g of spiele) for (const max of [5, 10, 20]) for (let i = 0; i < 250; i++) { const t = A.neu(g, max, s, code); f(t, g, max, s, JSON.stringify({ code, max, t })); } };
 
 test('Jede Aufgabe mit Antworten hat genau eine richtige', () => jede([...EINFACH, ...NEU], (t, g, max, s, wo) => {
   if (!t.options) return;
   assert.equal(t.options.filter(o => o === t.r).length, 1, wo);
-  assert.equal(new Set(t.options).size, ['compare', 'need'].includes(g) ? 2 : 3, wo);
+  assert.equal(new Set(t.options).size, ['compare', 'need', 'eggs'].includes(g) ? 2 : 3, wo);
 }));
 test('Rechenspiele stimmen', () => jede(EINFACH, (t, g, max, s, wo) => {
   if (g === 'plus') assert.ok(t.a + t.b === t.r && t.r <= max && t.a > 0 && t.b > 0, wo);
@@ -33,6 +33,8 @@ test('Neue Spiele sind lösbar', () => jede(NEU, (t, g, max, s, wo) => {
   if (g === 'clock') assert.ok(t.options.every(o => o >= 60 && o < 780), wo);
   if (g === 'shop') assert.ok(t.a >= 1 && t.a <= max, wo);
   if (g === 'save') assert.ok(t.r > 0 && t.a + t.r === t.b, wo);
+  if (g === 'change') assert.ok(t.r > 0 && t.b > 0 && t.b + t.r === t.a && t.a <= max, wo);
+  if (g === 'legs') assert.equal(W.TIERE[t.word].beine, t.r, wo);
   if (g === 'food') assert.ok(!W.TIERE[t.word].nicht.includes(t.r), wo);
   if (g === 'home') assert.ok(t.options.every(o => o === t.r || !W.TIERE[t.word].auch.includes(o)), wo);
 }));
@@ -62,6 +64,8 @@ test('Alle Sprachen sind vollständig, alle Bilder vorhanden', () => {
     assert.ok(Object.keys(s.words).length >= 10, code);
     for (const [b, [w, c]] of Object.entries(s.words)) { bild(b); assert.equal(w[0].toLocaleUpperCase(code), c, `${code}: ${w}`); }
     const w = W.WISSEN[code];
+    for (const n of [0, 2, 4, 6]) assert.ok(w.beine[n], code); assert.ok(w.ei.a && w.ei.b, code);
+    for (const n of Object.keys(W.GESCHICHTEN)) assert.ok(s['n_' + n], code + n);
     for (const [n, g] of Object.entries(W.GESCHICHTEN)) {
       assert.equal(w.story[n].s.length, g.s.length, code + n); assert.equal(w.story[n].q.length, g.q.length, code + n);
       for (const q of w.story[n].q) assert.equal(q.length, 4, code + n);
@@ -73,6 +77,11 @@ test('Alle Sprachen sind vollständig, alle Bilder vorhanden', () => {
     }
   }
   W.ORTE.forEach(o => bild('ort-' + o)); A.DINGE.forEach(bild); Object.keys(W.BEDARF).forEach(bild);
+});
+test('Arbeitsblätter haben genug verschiedene Aufgaben', () => {
+  for (const [code, s] of Object.entries(SPRACHEN)) for (const max of [5, 10, 20]) for (const [g, n] of [['plus', 8], ['minus', 8], ['times', 4], ['count', 5], ['letter', 10]]) {
+    const b = A.blatt(g, n, max, s, code); assert.equal(b.length, n, code + g + max);
+  }
 });
 test('Offline-Liste enthält alle Dateien', () => {
   const quelle = fs.readFileSync(path.join(wurzel, 'sw.js'), 'utf8'), liste = quelle.match(/`([^`]+)`\.split/)[1].split(/\s+/);

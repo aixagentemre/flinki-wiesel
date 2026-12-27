@@ -7,14 +7,21 @@ const BEREICHE = [
   ['rechnen', 'apfel', [['count', 'apfel'], ['plus', 'erdbeere'], ['minus', 'eichel'], ['compare', 'fisch'], ['row', 'baum'], ['hop', 'frosch'], ['sort', 'ball'], ['times', 'stern']]],
   ['knobeln', 'schluessel', [['pattern', 'blume'], ['mirror', 'schmetterling'], ['missing', 'maus'], ['pairs', 'pilz'], ['melody', 'vogel']]],
   ['sprache', 'buch', [['letter', 'ente'], ['spell', 'haus'], ['clock', 'sonne']]],
-  ['geld', 'muenzen', [['geld', 'schein'], ['herkunft', 'brot'], ['gold', 'gold'], ['shop', 'muenzen'], ['save', 'spardose'], ['need', 'jacke']]],
-  ['tiere', 'igel', [['food', 'gras'], ['home', 'loewe'], ['who', 'panda']]]
+  ['geld', 'muenzen', [['geld', 'schein'], ['herkunft', 'brot'], ['gold', 'gold'], ['preis', 'ring'], ['shop', 'muenzen'], ['change', 'eisbecher'], ['save', 'spardose'], ['need', 'jacke']]],
+  ['tiere', 'igel', [['food', 'gras'], ['home', 'loewe'], ['who', 'panda'], ['legs', 'biene'], ['eggs', 'huhn'], ['biene', 'blume'], ['winter', 'eichhoernchen']]]
 ];
 const ALLE = BEREICHE.flatMap(b => b[2].map(s => s[0]));
 const BUNT = ALLE.filter(g => !STORYS.includes(g) && g !== 'pairs');
 const AN_SPRACHE = ['letter', 'spell'];
-// Mein Wald: [Bild, links %, unten %, Breite %] in der Reihenfolge, in der sie dazukommen
-const WALD = [['blume', 30, 8, 8], ['pilz', 62, 6, 9], ['igel', 44, 20, 13], ['vogel', 20, 74, 9], ['hase', 70, 26, 11], ['schmetterling', 52, 58, 8], ['eichhoernchen', 84, 40, 11], ['frosch', 16, 14, 11], ['biene', 36, 50, 7], ['maus', 80, 12, 9], ['ente', 57, 34, 11], ['apfel', 73, 72, 5], ['katze', 28, 28, 11], ['haus', 41, 38, 12], ['huhn', 5, 30, 11], ['kuh', 60, 44, 11], ['erdbeere', 47, 5, 6], ['sonne', 44, 78, 14], ['ball', 32, 18, 7], ['winken', 86, 16, 13]];
+// Meine Welt: Orte in der Reihenfolge, in der sie dazukommen. Was darin steht: [Bild, links %, unten %, Breite %]
+const WELT = [
+  ['wald', [['blume', 30, 8, 8], ['pilz', 62, 6, 9], ['igel', 44, 20, 13], ['vogel', 20, 74, 9], ['hase', 70, 26, 11], ['schmetterling', 52, 58, 8], ['eichhoernchen', 84, 40, 11], ['frosch', 16, 14, 11], ['biene', 36, 50, 7], ['maus', 80, 12, 9], ['ente', 57, 34, 11], ['apfel', 73, 72, 5], ['katze', 28, 28, 11], ['haus', 41, 38, 12], ['huhn', 5, 30, 11], ['kuh', 60, 44, 11], ['erdbeere', 47, 5, 6], ['sonne', 44, 78, 14], ['ball', 32, 18, 7], ['winken', 86, 16, 13]]],
+  ['savanne', [['sonne', 8, 74, 15], ['gras', 30, 8, 13], ['elefant', 12, 24, 27], ['giraffe', 57, 26, 21], ['schmetterling', 42, 62, 8], ['loewe', 38, 10, 22], ['vogel', 68, 72, 8], ['maus', 68, 10, 9], ['biene', 85, 30, 6], ['winken', 4, 4, 14]]],
+  ['meer', [['fisch', 18, 56, 15], ['delfin', 50, 62, 26], ['krake', 38, 12, 21], ['fisch', 68, 40, 11], ['gold', 64, 7, 13], ['fisch', 30, 40, 9], ['delfin', 12, 72, 18], ['stern', 22, 9, 8], ['fisch', 60, 52, 8], ['ring', 82, 8, 7]]],
+  // Nur Pinguine: Eisbären leben am anderen Ende der Erde
+  ['eis', [['pinguin', 30, 12, 15], ['mond', 80, 78, 10], ['pinguin', 47, 8, 13], ['stern', 12, 82, 6], ['delfin', 50, 43, 11], ['pinguin', 8, 22, 9], ['stern', 44, 86, 5], ['pinguin', 64, 18, 10], ['pinguin', 74, 33, 8], ['winken', 82, 8, 14]]]
+];
+const PLATZ = WELT.flatMap(([ort, dinge], o) => dinge.map(d => ({ ort, o, d })));
 
 // P bleibt auf dem Gerät gespeichert, S ist der laufende Spielstand
 let P = { lang: 'de', sound: true, max: 5, limit: 10, box: [], stats: {}, own: '', wald: 0 };
@@ -27,7 +34,11 @@ const T = () => SPRACHEN[P.lang];
 const num = n => new Intl.NumberFormat(T().digits).format(n);
 const name = g => T()['n_' + g] || T()[g];
 const gross = g => g[0].toUpperCase() + g.slice(1);
-const text = () => S.msg === 'yes' ? T().yes[S.round % 4] : S.msg === 'page' ? name(S.task.word) : S.msg === 'wald' ? T().waldText(num(P.wald), num(WALD.length)) : T()[S.msg];
+const text = () => S.msg === 'yes' ? T().yes[S.round % 4] : S.msg === 'page' ? name(S.task.word) : S.msg === 'wald' ? weltText() : T()[S.msg];
+const weltText = () => {
+  const [ort, dinge] = WELT[S.ort || 0], vor = WELT.slice(0, S.ort || 0).reduce((n, w) => n + w[1].length, 0);
+  return T().waldText(T()['o_' + ort], num(Math.max(0, Math.min(dinge.length, P.wald - vor))), num(dinge.length));
+};
 const save = () => { try { localStorage.setItem('flinki', JSON.stringify(P)); } catch {} };
 const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
@@ -82,7 +93,7 @@ function goHome() {
   Object.assign(S, { screen: 'home', msg: 'hello', pose: 'winken', task: null, round: 0, list: [] });
   draw(); sprich();
 }
-function zeigeWald() { stopp(); Object.assign(S, { screen: 'wald', msg: 'wald', pose: 'winken', task: null }); draw(); sprich(); }
+function zeigeWald() { stopp(); Object.assign(S, { screen: 'wald', ort: PLATZ[Math.max(0, P.wald - 1)].o, msg: 'wald', pose: 'winken', task: null }); draw(); sprich(); }
 
 // Nur der erste Versuch zählt für Übersicht und Merkkasten
 function zaehle(ok) {
@@ -114,7 +125,7 @@ function next() {
   if (S.round < S.total) { newTask(); return los(); }
   stopp();
   const rest = S.since && Date.now() - S.since > P.limit * 60000;
-  S.dazu = P.wald < WALD.length ? P.wald : -1;
+  S.dazu = P.wald < PLATZ.length ? P.wald : -1;
   if (S.dazu >= 0) { P.wald++; save(); }
   Object.assign(S, { screen: rest ? 'bye' : 'end', msg: rest ? 'bye' : 'done', pose: rest ? 'winken' : 'jubeln' });
   if (rest) S.since = 0;
@@ -187,7 +198,12 @@ function startseite() {
   $('level').hidden = S.tab === 4;
   $('level').innerHTML = `<span>${zahlen ? t.upTo : t.level}</span>` + [5, 10, 20].map((n, i) => `<button data-max="${n}" aria-pressed="${n === P.max}">${num(zahlen ? n : i + 1)}</button>`).join('');
 }
-const waldBild = n => WALD.slice(0, n).map(([p, l, u, b]) => `<img src="img/${p}.webp" alt="" style="left:${l}%;bottom:${u}%;width:${b}%">`).join('');
+function welt() {
+  const offen = PLATZ[Math.max(0, P.wald - 1)].o, bild = o => WELT[o][0] === 'wald' ? 'img/wald.webp' : `img/welt-${WELT[o][0]}.webp`;
+  $('waldBild').style.backgroundImage = `url(${bild(S.ort)})`;
+  $('waldBild').innerHTML = PLATZ.slice(0, P.wald).filter(p => p.o === S.ort).map(({ d: [p, l, u, b] }) => `<img src="img/${p}.webp" alt="" style="left:${l}%;bottom:${u}%;width:${b}%">`).join('');
+  $('orte').innerHTML = WELT.map(([ort], o) => `<button data-ort="${o}" aria-pressed="${o === S.ort}" ${o > offen ? 'disabled' : ''}><img src="img/ort-${ort}.webp" alt=""><span>${T()['o_' + ort]}</span></button>`).join('');
+}
 function draw() {
   const t = T(), play = S.screen === 'play', home = S.screen === 'home', wald = S.screen === 'wald', over = !play && !home && !wald;
   document.documentElement.lang = P.lang; document.documentElement.dir = t.dir;
@@ -205,11 +221,11 @@ function draw() {
   $('parents').hidden = $('note').hidden = play;
   if (home) startseite();
   if (play) { SPIELFELD[S.task.g] ? feld() : karte(); antworten(); }
-  if (wald) $('waldBild').innerHTML = waldBild(P.wald);
+  if (wald) welt();
   if (over) {
     $('won').innerHTML = '<img src="img/stern.webp" alt="">'.repeat(Math.min(5, S.total));
     $('dazu').hidden = S.dazu < 0;
-    if (S.dazu >= 0) $('dazu').innerHTML = `<img src="img/${WALD[S.dazu][0]}.webp" alt=""><span>${t.newInWald}</span>`;
+    if (S.dazu >= 0) $('dazu').innerHTML = `<img src="img/${PLATZ[S.dazu].d[0]}.webp" alt=""><span>${t.newInWald}</span>`;
     $('again').textContent = t.again; $('again').hidden = S.screen === 'bye'; $('toHome').textContent = t.home;
   }
 }
@@ -218,10 +234,11 @@ function draw() {
 let schloss = 0;
 function eltern(msg = '') {
   const t = T();
-  for (const [id, k] of Object.entries({ aTitle: 'parents', aClose: 'close', gateOk: 'ok', ownT: 'ownTitle', ownH: 'ownHelp', ownSave: 'save', rowAdd: 'addRow', timeT: 'time', statT: 'stats', statH: 'statsHelp', reset: 'reset', privacy: 'privacy' })) $(id).textContent = t[k];
+  for (const [id, k] of Object.entries({ aTitle: 'parents', aClose: 'close', gateOk: 'ok', ownT: 'ownTitle', ownH: 'ownHelp', ownSave: 'save', rowAdd: 'addRow', timeT: 'time', statT: 'stats', statH: 'statsHelp', blattT: 'pTitle', blattH: 'pHelp', reset: 'reset', privacy: 'privacy' })) $(id).textContent = t[k];
   $('ownText').ariaLabel = t.ownTitle; $('rowPick').ariaLabel = t.times;
   $('msg').textContent = msg;
   $('rowPick').innerHTML = [2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<option value="${n}">× ${num(n)}</option>`).join('');
+  $('blatt').innerHTML = ['rechnen', 'zaehlen', 'woerter'].map(a => `<button data-blatt="${a}">${t['p_' + a]}</button>`).join('');
   $('time').innerHTML = [5, 10, 15, 20].map(n => `<button data-min="${n}" aria-pressed="${n === P.limit}">${num(n)} ${t.min}</button>`).join('');
   const gespielt = [...ALLE, 'quiz', 'own'].filter(g => P.stats[g]?.all);
   $('statH').hidden = !gespielt.length;
@@ -254,6 +271,26 @@ $('rowAdd').onclick = () => {
   $('ownSave').click(); $('rowPick').value = n;
 };
 $('time').onclick = e => { const b = e.target.closest('[data-min]'); if (b) { P.limit = +b.dataset.min; save(); eltern(); } };
+// Arbeitsblatt zum Ausdrucken: gleiche Aufgaben und Stufe wie in der App, dazu die Lösungen klein auf dem Kopf
+function drucke(art) {
+  const t = T(), zahlen = { plus: '+', minus: '−', times: P.lang === 'de' ? '·' : '×' }, pic = (p, n = 1) => `<img src="img/${p}.webp" alt="">`.repeat(n);
+  const mach = (g, n) => Aufgaben.blatt(g, n, P.max, t, P.lang);
+  let inhalt, loesung = [];
+  if (art === 'rechnen') {
+    const liste = [...mach('plus', 8), ...mach('minus', 8), ...mach('times', 4)];
+    inhalt = liste.map(a => `<p><span>${num(a.a)} ${zahlen[a.g]} ${num(a.b)} =</span> <u></u></p>`).join(''); loesung = liste.map(a => num(a.r));
+  } else if (art === 'zaehlen') {
+    const liste = mach('count', P.max === 5 ? 4 : 6);
+    inhalt = liste.map(a => `<p><span>${pic(a.pic, a.a)}</span><u></u></p>`).join(''); loesung = liste.map(a => num(a.r));
+  } else {
+    const liste = mach('letter', 10);
+    inhalt = liste.map(a => `<p>${pic(a.word)}<u></u></p>`).join(''); loesung = liste.map(a => t.words[a.word][0]);
+  }
+  $('druck').className = 'b-' + art;
+  $('druck').innerHTML = `<header><img src="img/erklaeren.webp" alt=""><div><h1>Flinki Wiesel</h1><h2>${t['p_' + art]}</h2></div><label>${t.pName} <u></u></label></header><div>${inhalt}</div><footer>${t.pKey}: <bdi>${loesung.map((l, i) => `${num(i + 1)}) ${l}`).join(' &nbsp; ')}</bdi></footer>`;
+  Promise.all([...$('druck').querySelectorAll('img')].map(i => i.decode().catch(() => {}))).then(() => print());
+}
+$('blatt').onclick = e => { const b = e.target.closest('[data-blatt]'); if (b) drucke(b.dataset.blatt); };
 let sicher = false;
 $('reset').onclick = () => {
   if (!sicher) { sicher = true; $('reset').textContent = T().resetSure; setTimeout(() => { sicher = false; $('reset').textContent = T().reset; }, 4000); return; }
@@ -277,6 +314,7 @@ $('again').onclick = () => start(S.game);
 $('games').onclick = $('extra').onclick = e => { const b = e.target.closest('[data-game]'); if (b) b.dataset.game === 'wald' ? zeigeWald() : start(b.dataset.game); };
 $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { S.tab = +b.dataset.tab; draw(); $('tabs').querySelector(`[data-tab="${S.tab}"]`).focus({ preventScroll: true }); speak(T()['b_' + BEREICHE[S.tab][0]]); } };
 $('dazu').onclick = zeigeWald;
+$('orte').onclick = e => { const b = e.target.closest('[data-ort]'); if (b && !b.disabled) { S.ort = +b.dataset.ort; draw(); $('orte').querySelector(`[data-ort="${S.ort}"]`).focus({ preventScroll: true }); sprich(); } };
 $('feld').onclick = e => {
   const b = e.target.closest('[data-k]');
   if (!b || b.disabled) return;
@@ -299,7 +337,7 @@ function boot(old) {
     if (Array.isArray(p.box)) P.box = p.box.filter(k => k?.t && k.due);
     if (p.stats && typeof p.stats === 'object') P.stats = p.stats;
     if (typeof p.own === 'string') P.own = p.own;
-    if (p.wald > 0) P.wald = Math.min(WALD.length, Math.floor(p.wald));
+    if (p.wald > 0) P.wald = Math.min(PLATZ.length, Math.floor(p.wald));
   } catch {}
   if (SPRACHEN[location.hash.slice(1)]) P.lang = location.hash.slice(1); // z. B. spielen/#tr
   if (old?.S?.screen) { S = { ...S, ...old.S }; P = { ...P, ...old.P }; }
