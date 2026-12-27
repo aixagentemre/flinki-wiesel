@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
-const A = require('../aufgaben.js'), SPRACHEN = require('../sprachen.js');
-const wurzel = path.join(__dirname, '..');
+const A = require('../spielen/aufgaben.js'), SPRACHEN = require('../spielen/sprachen.js');
+const wurzel = path.join(__dirname, '..', 'spielen');
 const SPIELE = ['count', 'plus', 'minus', 'compare', 'row', 'times', 'letter'];
 
 test('Jede Aufgabe ist lösbar und hat eindeutige Antworten', () => {

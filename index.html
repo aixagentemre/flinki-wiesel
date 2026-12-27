@@ -3,53 +3,227 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flinki Wiesel</title>
-<meta name="claude:search" content="A free learning game for children around six to eight, led by Flinki, a cartoon weasel teacher in an orange vest. Children count, add, subtract, compare, fill number rows, practise times tables and first letters, and get hints instead of answers. German, English, Turkish and Arabic. A parents' area takes tasks typed from a worksheet. Illustrated sunny forest classroom. Also: Lernspiel, Mathe-App, Rechnen lernen.">
-<meta name="description" content="Kostenlose Lern-App für Kinder, ohne Werbung und ohne Konto.">
+<title>Flinki Wiesel: Rechnen üben ohne Abo</title>
+<meta name="claude:search" content="Website for Flinki Wiesel, a free open-source learning app for children around six to eight. An illustrated forest classroom with a cartoon weasel teacher, the playable game embedded, an overview of seven maths and letter games, notes for parents on breaks and privacy, and how to help with translations. German, English, Turkish, Arabic. Also: landing page, Startseite, Lern-App.">
+<meta name="description" content="Flinki Wiesel übt mit Kindern von 6 bis 8 Jahren Rechnen und erste Buchstaben. Kostenlos, ohne Werbung, ohne Konto und Open Source.">
+<meta property="og:title" content="Flinki Wiesel – Rechnen üben, ganz ohne Abo">
+<meta property="og:description" content="Kostenlose Lern-App für Kinder von 6 bis 8 Jahren. Ohne Werbung, ohne Konto.">
+<meta property="og:image" content="bilder/titel.webp">
 <meta name="theme-color" content="#ff9a3d">
-<link rel="icon" href="img/icon-192.png">
-<link rel="stylesheet" href="style.css">
+<link rel="icon" href="spielen/img/icon-192.png">
+<style>
+@font-face{font-family:Flinki;src:url(spielen/schrift/latin.woff2);font-weight:400 800;font-display:swap;unicode-range:U+0-FF,U+131,U+152-153,U+2000-206F,U+20AC,U+2212}
+@font-face{font-family:Flinki;src:url(spielen/schrift/latin-ext.woff2);font-weight:400 800;font-display:swap;unicode-range:U+100-130,U+132-151,U+154-24F,U+1E00-1EFF}
+@font-face{font-family:Flinki;src:url(spielen/schrift/arabic.woff2);font-weight:400 800;font-display:swap;unicode-range:U+600-6FF,U+750-77F,U+FB50-FDFF,U+FE70-FEFC}
+:root{color-scheme:light;--ink:#41200f;--cream:#fff8e6;--orange:#ff9a3d;--green:#cfe08a;--line:3px solid var(--ink)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--cream);color:var(--ink);font:500 18px/1.55 Flinki,'Trebuchet MS',sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,5vw,64px)}h2{font-size:clamp(31px,3.6vw,46px)}h3{font-size:23px}
+p{margin:0;max-width:62ch}img{max-width:100%;display:block}a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:4px solid #0b6fb8;outline-offset:3px}
+.band{padding-block:clamp(48px,7vw,96px);padding-inline:max(5vw,18px,(100vw - 1180px)/2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:8px 26px;border:var(--line);border-radius:20px;background:var(--cream);box-shadow:0 5px 0 var(--ink);font-size:21px;font-weight:800;line-height:1.1;text-decoration:none;text-align:center}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.go{background:var(--orange)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px);align-items:center}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-<div id="app">
- <header>
-  <button id="homeBtn"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M6 9v11h12V9"/></svg></button>
-  <div id="stars"></div>
-  <select id="lang"></select>
-  <button id="sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="waves" d="M16.5 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/><path id="mute" d="m17 9 5 6m0-6-5 6"/></svg></button>
- </header>
- <main>
-  <section id="who">
-   <div id="bubble"><span id="say" aria-live="polite">Hallo, ich bin Flinki! Was wollen wir spielen?</span><button id="listen"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6"/></svg></button></div>
-   <div id="pose"><img id="p-winken" class="on" src="img/winken.webp" alt="Flinki"><img id="p-erklaeren" src="img/erklaeren.webp" alt=""><img id="p-denken" src="img/denken.webp" alt=""><img id="p-jubeln" src="img/jubeln.webp" alt=""></div>
-  </section>
-  <section id="home"><h1>Flinki Wiesel</h1><div id="games"></div><div id="level" class="pick"></div></section>
-  <section id="play" hidden>
-   <div id="card"><div id="things"></div><div id="sum"></div><div id="row"></div><button id="word"></button></div>
-   <div id="answers"></div>
-  </section>
-  <section id="end" hidden><div id="won"></div><button id="again"></button><button id="toHome"></button></section>
- </main>
- <footer><span id="note"></span><button id="parents"></button></footer>
-</div>
+<style>
+#top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px 22px;padding:10px max(5vw,18px,(100vw - 1180px)/2);background:var(--cream);border-bottom:var(--line)}
+#top>a{font-weight:700;text-decoration:none;padding-block:10px}
+#top .logo{display:flex;align-items:center;gap:10px;font-size:25px;font-weight:800;margin-inline-end:auto;padding:0;line-height:1}
+#top .logo img{width:44px;height:44px;border-radius:12px}
+#top select{font:inherit;font-weight:700;color:inherit;height:46px;border:var(--line);border-radius:14px;background:#fff;padding:0 8px}
+#top .btn{min-height:46px;font-size:18px;padding:4px 18px;box-shadow:none;border-radius:14px}
+@media(max-width:860px){#top>a:not(.logo):not(.btn){display:none}#top{gap:8px}}
+@media(max-width:480px){#top .logo{font-size:20px}#top .logo img{width:38px;height:38px}#top .btn{display:none}}
+</style>
+<header id="top">
+ <a class="logo" href="#start"><img src="spielen/img/icon-192.png" alt=""><span>Flinki Wiesel</span></a>
+ <a href="#spiele" data-t="nav1">Spiele</a>
+ <a href="#eltern" data-t="nav2">Für Eltern</a>
+ <a href="#mitmachen" data-t="nav3">Mitmachen</a>
+ <select id="sprache" aria-label="Sprache"><option value="de">Deutsch</option><option value="en">English</option><option value="tr">Türkçe</option><option value="ar">العربية</option></select>
+ <a class="btn go play" href="spielen/" data-t="play">Jetzt spielen</a>
+</header>
 
-<div id="adult" hidden>
- <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="aTitle">
-  <header><h2 id="aTitle"></h2><button id="aClose"></button></header>
-  <form id="gate"><label><span id="gateQ"></span><input id="gateA" inputmode="numeric" autocomplete="off"></label><button id="gateOk" class="main"></button></form>
-  <div id="inside" hidden>
-   <div id="sheetBody" style="display:grid;gap:22px">
-    <section><h3 id="ownT"></h3><p id="ownH"></p><textarea id="ownText" dir="ltr" placeholder="7+5, 12-4, 3x6, 12:3"></textarea>
-     <div class="pick"><button id="ownSave" class="main"></button><select id="rowPick"></select><button id="rowAdd"></button></div><p id="msg" role="status"></p></section>
-    <section><h3 id="timeT"></h3><div id="time" class="pick"></div></section>
-    <section><h3 id="statT"></h3><p id="statH"></p><div id="stats"></div><p id="openT"></p><button id="reset"></button></section>
-    <p id="privacy"></p>
-   </div>
-  </div>
+<main id="haupt">
+<style>
+#start{position:relative;background:#d3da7c;border-bottom:var(--line)}
+#start>img{width:100%;height:clamp(480px,56vw,760px);object-fit:cover;object-position:72% 60%}
+#start>div{position:absolute;z-index:1;top:47%;transform:translateY(-50%);inset-inline-start:max(5vw,18px,(100vw - 1180px)/2);width:min(41vw,520px);display:grid;justify-items:start;gap:18px;padding:clamp(20px,2.6vw,36px);background:var(--cream);border:var(--line);border-radius:32px}
+#start h1{font-size:clamp(34px,4.1vw,56px)}
+#start p{font-size:clamp(18px,1.7vw,22px);font-weight:600;line-height:1.45}
+#start .row{display:flex;flex-wrap:wrap;gap:14px}
+[dir=rtl] #start>img{transform:scaleX(-1)}
+@media(max-width:800px){#start{background:var(--cream)}#start>div{position:static;transform:none;width:auto;padding:30px 18px 26px;gap:16px;border:0;border-bottom:var(--line);border-radius:0}#start>img{height:auto;aspect-ratio:1/1;object-position:100% 100%}}
+</style>
+<section id="start">
+ <div>
+  <h1 data-t="h1">Rechnen üben mit Flinki, ganz ohne Abo</h1>
+  <p data-t="lead">Eine Lern-App für Kinder von etwa 6 bis 8 Jahren. Kostenlos, ohne Werbung und ohne Konto. Bei Fehlern gibt Flinki einen Tipp und verrät nicht gleich die Lösung.</p>
+  <div class="row"><a class="btn go play" href="spielen/" data-t="play">Jetzt spielen</a><a class="btn" href="#eltern" data-t="nav2">Für Eltern</a></div>
  </div>
-</div>
-<script src="sprachen.js"></script>
-<script src="aufgaben.js"></script>
-<script src="app.js"></script>
+ <img src="bilder/titel.webp" width="1600" height="899" alt="Flinki, ein Wiesel mit oranger Weste, zeigt drei Tierkindern im Wald drei Äpfel an der Tafel" data-alt="alt1">
+</section>
+
+<style>
+#spiel{background:var(--cream)}
+#spiel iframe{display:block;width:100%;max-width:400px;height:760px;margin:auto;border:var(--line);border-width:10px;border-radius:44px;background:#c9d47a}
+#spiel .txt,#eltern .txt,#mitmachen .txt{display:grid;gap:20px;justify-items:start}
+ul.plain{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+ul.plain li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;align-items:center}
+ul.plain img{width:52px;height:52px;object-fit:contain}
+ul.plain b{display:block;font-size:20px;line-height:1.25}
+</style>
+<section id="spiel" class="band two">
+ <div class="txt">
+  <h2 data-t="try">Probier es gleich hier aus</h2>
+  <p data-t="tryP">Das ist die echte App. Such dir ein Spiel aus und tipp los.</p>
+  <ul class="plain">
+   <li><img src="spielen/img/apfel.webp" alt=""><span><b data-t="f1">Antippen und mitzählen</b><span data-t="f1p">Kinder können jeden Apfel einzeln antippen, die Zahl erscheint sofort.</span></span></li>
+   <li><img src="spielen/img/stern.webp" alt=""><span><b data-t="f2">Kurze Runden</b><span data-t="f2p">Fünf Aufgaben, fünf Sterne. Das schafft man auch vor dem Abendessen.</span></span></li>
+   <li><img src="spielen/img/ente.webp" alt=""><span><b data-t="f3">Wird vorgelesen</b><span data-t="f3p">Flinki liest die Fragen vor, wenn das Gerät eine passende Stimme hat.</span></span></li>
+  </ul>
+ </div>
+ <iframe id="app" src="spielen/index.html" title="Flinki Wiesel" loading="lazy"></iframe>
+</section>
+
+<style>
+#spiele{background:var(--green);border-block:var(--line)}
+#liste{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 26px}
+#liste li{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-content:start}
+#liste img{height:96px;width:110px;object-fit:contain;object-position:left center}
+[dir=rtl] #liste img{object-position:right center}
+#liste li.big{grid-column:span 2;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;align-content:center;background:var(--orange);border:var(--line);border-radius:28px;padding:16px 22px}
+#liste li.big img{width:104px}
+@media(max-width:800px){#liste{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}#liste img{height:76px}#liste p{font-size:16px;line-height:1.4}}
+</style>
+<section id="spiele" class="band">
+ <h2 data-t="games">Sieben Spiele, von Zählen bis Einmaleins</h2>
+ <ul id="liste">
+  <li><img src="spielen/img/apfel.webp" alt=""><h3 data-t="g1">Zählen</h3><p data-t="g1p">Wie viele siehst du?</p></li>
+  <li><img src="spielen/img/erdbeere.webp" alt=""><h3 data-t="g2">Plus</h3><p data-t="g2p">Zwei Gruppen zusammenzählen.</p></li>
+  <li><img src="spielen/img/eichel.webp" alt=""><h3 data-t="g3">Minus</h3><p data-t="g3p">Was bleibt übrig?</p></li>
+  <li><img src="spielen/img/fisch.webp" alt=""><h3 data-t="g4">Vergleichen</h3><p data-t="g4p">Auf welcher Seite sind mehr?</p></li>
+  <li><img src="spielen/img/baum.webp" alt=""><h3 data-t="g5">Zahlenreihe</h3><p data-t="g5p">Welche Zahl fehlt?</p></li>
+  <li><img src="spielen/img/stern.webp" alt=""><h3 data-t="g6">Einmaleins</h3><p data-t="g6p">Reihe für Reihe, erst mit Bildern, dann ohne.</p></li>
+  <li class="big"><img src="spielen/img/ente.webp" alt=""><div><h3 data-t="g7">Erste Buchstaben</h3><p data-t="g7p">Womit fängt Ente an? Jede Sprache hat eigene Wörter, bei denen man den ersten Buchstaben gut hört.</p></div></li>
+ </ul>
+</section>
+
+<style>
+#lernen{display:grid;gap:44px}
+#lernen ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}
+#lernen li{display:grid;gap:10px;align-content:start}
+#lernen li img{height:250px;width:100%;object-fit:contain;object-position:center bottom}
+@media(max-width:800px){#lernen ol{grid-template-columns:minmax(0,1fr)}#lernen li{grid-template-columns:120px minmax(0,1fr);column-gap:18px}#lernen li img{height:140px;grid-row:span 2}#lernen li h3{align-self:end}}
+</style>
+<section id="lernen" class="band">
+ <h2 data-t="how">So hilft Flinki beim Lernen</h2>
+ <ol>
+  <li><img src="spielen/img/denken.webp" alt=""><h3 data-t="s1">Tipp statt Lösung</h3><p data-t="s1p">Bei einem Fehler sagt Flinki, wie man weiterkommt. Er schimpft nie, und es gibt keinen Zeitdruck.</p></li>
+  <li><img src="spielen/img/jubeln.webp" alt=""><h3 data-t="s2">Üben, was schwerfällt</h3><p data-t="s2p">Falsch gelöste Aufgaben kommen nach 1, 3 und 7 Tagen wieder, bis sie sitzen.</p></li>
+  <li><img src="bilder/pause.webp" alt=""><h3 data-t="s3">Dann ist Pause</h3><p data-t="s3p">Nach 5 bis 20 Minuten verabschiedet sich Flinki. Wie lange gespielt wird, stellen die Eltern ein.</p></li>
+ </ol>
+</section>
+
+<style>
+#eltern{background:var(--orange);border-block:var(--line)}
+#eltern img.bild{width:min(100%,470px);margin:auto}
+dl{margin:0;display:grid;gap:18px}dt{font-size:21px;font-weight:800;line-height:1.2}dd{margin:4px 0 0;max-width:58ch}
+</style>
+<section id="eltern" class="band two">
+ <img class="bild" src="bilder/schulblatt.webp" alt="" loading="lazy">
+ <div class="txt">
+  <h2 data-t="par">Für Eltern</h2>
+  <dl>
+   <div><dt data-t="p1">Aufgaben vom Schulblatt</dt><dd data-t="p1p">Tipp die Aufgaben im Eltern-Bereich ab, zum Beispiel 7+5, 12−4. Flinki übt dann genau das, was gerade dran ist.</dd></div>
+   <div><dt data-t="p2">Nichts verlässt das Gerät</dt><dd data-t="p2p">Der Fortschritt wird nur auf eurem Gerät gespeichert. Es gibt kein Konto, kein Tracking und keinen KI-Chat.</dd></div>
+   <div><dt data-t="p3">Läuft auch ohne Internet</dt><dd data-t="p3p">Einmal öffnen, danach geht es auch im Auto oder im Flugzeug. Im Browser-Menü kannst du Flinki zum Startbildschirm hinzufügen.</dd></div>
+   <div><dt data-t="p4">Wirklich kostenlos</dt><dd data-t="p4p">Es gibt keine Bezahlversion und keine Käufe in der App. Der Code ist offen, jeder kann ihn prüfen.</dd></div>
+  </dl>
+ </div>
+</section>
+
+<style>
+#mitmachen img.bild{width:min(100%,440px);margin:auto}
+#stand{width:100%;border-collapse:collapse}
+#stand td{padding:10px 0;border-bottom:2px solid #41200f33;line-height:1.3}
+#stand td:last-child{text-align:end;font-weight:700}
+#mitmachen .row{display:flex;flex-wrap:wrap;gap:14px}
+</style>
+<section id="mitmachen" class="band two">
+ <div class="txt">
+  <h2 data-t="join">Hilf mit, damit alle Kinder mitmachen können</h2>
+  <p data-t="joinP">Flinki soll in jeder Sprache lehren. Dafür brauchen wir Menschen, die ihre Muttersprache prüfen oder eine neue hinzufügen. Programmieren musst du dafür nicht können.</p>
+  <table id="stand"><tbody>
+   <tr><td>Deutsch</td><td data-t="ok">fertig</td></tr>
+   <tr><td>English</td><td data-t="draft">Entwurf, bitte prüfen</td></tr>
+   <tr><td>Türkçe</td><td data-t="draft">Entwurf, bitte prüfen</td></tr>
+   <tr><td>العربية</td><td data-t="draft">Entwurf, bitte prüfen</td></tr>
+   <tr><td data-t="yours">Deine Sprache</td><td data-t="open">noch offen</td></tr>
+  </tbody></table>
+  <div class="row"><a class="btn go" href="https://github.com/aixagentemre/flinki-wiesel/blob/main/MITMACHEN.md" target="_blank" rel="noopener" data-t="joinB">So kannst du helfen</a><a class="btn" href="https://github.com/aixagentemre/flinki-wiesel" target="_blank" rel="noopener" data-t="code">Code auf GitHub</a></div>
+  <p data-t="young">Das Projekt ist noch jung (Version 0.3) und wurde noch nicht in Schulen getestet. Rückmeldungen von Eltern und Lehrkräften helfen sehr.</p>
+ </div>
+ <img class="bild" src="bilder/welt.webp" alt="" loading="lazy">
+</section>
+</main>
+
+<style>
+#recht{max-width:760px;margin:auto;padding:48px 18px 72px;display:grid;gap:16px}
+#recht h2{margin-bottom:8px}#recht h3{margin-top:14px}
+#recht .fehlt{background:var(--orange);border:var(--line);border-radius:18px;padding:14px 18px;font-weight:700}
+#recht address{font-style:normal}
+</style>
+<article id="recht" hidden lang="de" dir="ltr">
+ <a href="#start">Zurück zur Startseite</a>
+ <section id="r-impressum">
+  <h2>Impressum</h2>
+  <p class="fehlt">Vor dem Start ausfüllen: Name, Anschrift und E-Mail-Adresse fehlen noch.</p>
+  <h3>Anbieter</h3>
+  <address>Name: fehlt noch<br>Straße und Hausnummer: fehlt noch<br>Postleitzahl und Ort: fehlt noch<br>E-Mail: fehlt noch</address>
+  <h3>Verantwortlich für den Inhalt</h3>
+  <p>Name und Anschrift wie oben</p>
+  <h3>Bilder und Schrift</h3>
+  <p>Die Bilder wurden mit einer Bild-KI (Google Gemini) erstellt und danach bearbeitet. Die Schrift Baloo Bhaijaan 2 steht unter der SIL Open Font License.</p>
+ </section>
+ <section id="r-datenschutz">
+  <h2>Datenschutz</h2>
+  <p class="fehlt">Entwurf. Vor dem Start um Anbieter und Hosting ergänzen und prüfen lassen.</p>
+  <h3>Kurz gesagt</h3>
+  <p>Flinki sammelt keine Daten über dein Kind. Es gibt kein Konto, keine Werbung, keine Analyse-Werkzeuge und keine Cookies.</p>
+  <h3>Was auf deinem Gerät gespeichert wird</h3>
+  <p>Die App merkt sich im Speicher deines Browsers die Sprache, die Einstellungen, eigene Aufgaben und den Übungsstand. Das ist nötig, damit sie funktioniert. Diese Daten werden nicht an uns übertragen. Du löschst sie im Eltern-Bereich oder über die Einstellungen deines Browsers. Für den Betrieb ohne Internet speichert der Browser außerdem die Dateien der App.</p>
+  <h3>Aufruf der Webseite</h3>
+  <p>Beim Öffnen überträgt dein Browser technische Daten wie die IP-Adresse an den Server, auf dem die Seite liegt. Ohne sie kann die Seite nicht ausgeliefert werden. Angaben zum Hosting-Anbieter und zur Speicherdauer: fehlt noch.</p>
+  <h3>Vorlesen</h3>
+  <p>Zum Vorlesen nutzt die App die Sprachausgabe deines Geräts oder Browsers. Einige Browser verwenden dafür Stimmen aus dem Internet. Dann werden die vorgelesenen Sätze der App an den Hersteller des Browsers übertragen. Der Ton lässt sich in der App ausschalten.</p>
+  <h3>Links</h3>
+  <p>Links zu GitHub führen auf eine fremde Seite mit eigenen Datenschutzregeln.</p>
+  <h3>Deine Rechte</h3>
+  <p>Du hast nach der DSGVO unter anderem das Recht auf Auskunft, Berichtigung und Löschung und kannst dich bei einer Datenschutzbehörde beschweren. Kontakt: siehe Impressum.</p>
+ </section>
+</article>
+
+<style>
+#fuss{background:var(--ink);color:var(--cream);display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;padding:34px max(5vw,18px,(100vw - 1180px)/2);font-size:17px}
+#fuss b{font-size:22px;margin-inline-end:auto}
+#fuss a{padding-block:10px}
+#fuss small{flex-basis:100%;font-size:15px;line-height:1.5}
+</style>
+<footer id="fuss">
+ <b>Flinki Wiesel</b>
+ <a href="#impressum">Impressum</a><a href="#datenschutz" data-t="priv">Datenschutz</a><a href="https://github.com/aixagentemre/flinki-wiesel" target="_blank" rel="noopener">GitHub</a>
+ <small data-t="lic">Code: Apache 2.0 · Texte und Übungen: CC BY-SA 4.0 · Flinki, Name und Bilder: alle Rechte vorbehalten</small>
+</footer>
+<script src="seite.js"></script>
 </body>
 </html>

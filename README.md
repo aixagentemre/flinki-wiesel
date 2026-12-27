@@ -6,7 +6,7 @@ Flinki, ein Wiesel mit Weste und Bleistift, übt mit Kindern Rechnen und erste B
 
 *English: [Flinki Wiesel in short](#english)*
 
-![Startseite und Buchstaben-Spiel](doku/vorschau.jpg)
+![Webseite mit Flinki an der Tafel](doku/vorschau.jpg)
 
 ## Was drin ist
 
@@ -24,7 +24,7 @@ Flinki, ein Wiesel mit Weste und Bleistift, übt mit Kindern Rechnen und erste B
 | Türkisch | Entwurf, Muttersprachler gesucht |
 | Arabisch | Entwurf, Muttersprachler gesucht |
 
-Das Projekt ist jung (Version 0.2). Es wurde noch nicht mit Lehrkräften oder in Schulen getestet.
+Das Projekt ist jung (Version 0.3). Es wurde noch nicht mit Lehrkräften oder in Schulen getestet.
 
 ## Starten
 
@@ -36,7 +36,7 @@ cd flinki-wiesel
 npm start        # öffnet einen kleinen Server (braucht Python 3)
 ```
 
-Dann `http://localhost:8080` im Browser öffnen. Zum Veröffentlichen reicht jeder Webspace: einfach alle Dateien hochladen.
+Dann `http://localhost:8080` im Browser öffnen. Die App allein liegt unter `/spielen/`. Zum Veröffentlichen reicht jeder Webspace: einfach alle Dateien hochladen. **Vorher in `index.html` Impressum und Datenschutz ausfüllen**, die offenen Stellen sind mit „fehlt noch“ markiert.
 
 Tests: `npm test` (braucht Node 20 oder neuer)
 
@@ -44,10 +44,11 @@ Tests: `npm test` (braucht Node 20 oder neuer)
 
 | Datei | Inhalt |
 |---|---|
-| `sprachen.js` | alle Texte und Wörter pro Sprache |
-| `aufgaben.js` | erzeugt Aufgaben und den Wiederholungsplan |
-| `app.js` | Spielablauf, Anzeige, Eltern-Bereich |
-| `sw.js` | Offline-Speicher |
+| `index.html`, `seite.js`, `bilder/` | Webseite für Eltern, Texte in vier Sprachen |
+| `spielen/sprachen.js` | alle Texte und Wörter der App pro Sprache |
+| `spielen/aufgaben.js` | erzeugt Aufgaben und den Wiederholungsplan |
+| `spielen/app.js` | Spielablauf, Anzeige, Eltern-Bereich |
+| `spielen/sw.js` | Offline-Speicher |
 | `test/` | automatische Tests |
 
 ## Mitmachen
@@ -57,9 +58,9 @@ Am meisten hilft es, eine Sprache zu prüfen oder eine neue hinzuzufügen. Wie d
 ## Lizenz
 
 - **Code:** [Apache 2.0](LICENSE)
-- **Texte, Wörter und Übungen** (`sprachen.js`): [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de)
-- **Flinki, sein Name, das Logo und die Bilder** in `img/`: nicht Teil der offenen Lizenz, siehe [FIGUR.md](FIGUR.md)
-- **Schrift** Baloo Bhaijaan 2: [SIL Open Font License](schrift/OFL.txt)
+- **Texte, Wörter und Übungen** (`spielen/sprachen.js`, `seite.js`): [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de)
+- **Flinki, sein Name, das Logo und die Bilder** in `spielen/img/` und `bilder/`: nicht Teil der offenen Lizenz, siehe [FIGUR.md](FIGUR.md)
+- **Schrift** Baloo Bhaijaan 2: [SIL Open Font License](spielen/schrift/OFL.txt)
 
 ## English
 

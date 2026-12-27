@@ -232,10 +232,12 @@ function boot(old) {
     if (p.stats && typeof p.stats === 'object') P.stats = p.stats;
     if (typeof p.own === 'string') P.own = p.own;
   } catch {}
+  if (SPRACHEN[location.hash.slice(1)]) P.lang = location.hash.slice(1); // z. B. spielen/#tr
   if (old?.S?.screen) { S = { ...S, ...old.S }; P = { ...P, ...old.P }; }
   draw();
   if (S.solved && S.screen === 'play') timer = setTimeout(next, 1500);
 }
+addEventListener('hashchange', () => { const l = location.hash.slice(1); if (SPRACHEN[l] && l !== P.lang) { P.lang = l; save(); S.screen === 'play' && S.task.g === 'letter' ? goHome() : draw(); } });
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ S, P }));
 if (hot?.ready) hot.ready(d => boot(d)); else boot(hot?.data);

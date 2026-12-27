@@ -1,6 +1,6 @@
 // Speichert Flinki auf dem Gerät, damit alles ohne Internet läuft.
 // Bei jeder neuen Version die Nummer erhöhen, sonst sehen Kinder den alten Stand.
-const VERSION = 'flinki-1';
+const VERSION = 'flinki-2';
 const BILDER = 'winken erklaeren denken jubeln wald apfel erdbeere eichel stern sonne mond haus ball fisch katze baum buch schluessel tomate ente zitrone'.split(' ');
 const DATEIEN = ['./', 'index.html', 'style.css', 'app.js', 'aufgaben.js', 'sprachen.js', 'manifest.webmanifest', 'img/icon-192.png',
   'schrift/latin.woff2', 'schrift/latin-ext.woff2', 'schrift/arabic.woff2', ...BILDER.map(b => `img/${b}.webp`)];
