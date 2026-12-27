@@ -1,18 +1,33 @@
 {
 const $ = id => document.getElementById(id);
-const ROUNDS = 5;
-const SPIELE = [['count', 'apfel'], ['plus', 'erdbeere'], ['minus', 'eichel'], ['compare', 'fisch'], ['row', 'baum'], ['times', 'stern'], ['letter', 'ente']];
-const FRAGE = { count: 'qCount', plus: 'qPlus', minus: 'qMinus', compare: 'qCompare', row: 'qRow', times: 'qTimes', letter: 'qLetter', own: 'qOwn' };
-const TIPP = { count: 'hCount', plus: 'hPlus', minus: 'hMinus', compare: 'hCompare', row: 'hRow', times: 'hTimes', letter: 'hLetter', own: 'hOwn' };
+const ROUNDS = 5, KURZ = { pairs: 2, melody: 3 }; // Paare und Melodien dauern länger
+const STORYS = Object.keys(GESCHICHTEN);
+// Bereiche der Startseite: [Name, Bild, [[Spiel, Bild], ...]]
+const BEREICHE = [
+  ['rechnen', 'apfel', [['count', 'apfel'], ['plus', 'erdbeere'], ['minus', 'eichel'], ['compare', 'fisch'], ['row', 'baum'], ['hop', 'frosch'], ['sort', 'ball'], ['times', 'stern']]],
+  ['knobeln', 'schluessel', [['pattern', 'blume'], ['mirror', 'schmetterling'], ['missing', 'maus'], ['pairs', 'pilz'], ['melody', 'vogel']]],
+  ['sprache', 'buch', [['letter', 'ente'], ['spell', 'haus'], ['clock', 'sonne']]],
+  ['geld', 'muenzen', [['geld', 'schein'], ['herkunft', 'brot'], ['gold', 'gold'], ['shop', 'muenzen'], ['save', 'spardose'], ['need', 'jacke']]],
+  ['tiere', 'igel', [['food', 'gras'], ['home', 'loewe'], ['who', 'panda']]]
+];
+const ALLE = BEREICHE.flatMap(b => b[2].map(s => s[0]));
+const BUNT = ALLE.filter(g => !STORYS.includes(g) && g !== 'pairs');
+const AN_SPRACHE = ['letter', 'spell'];
+// Mein Wald: [Bild, links %, unten %, Breite %] in der Reihenfolge, in der sie dazukommen
+const WALD = [['blume', 30, 8, 8], ['pilz', 62, 6, 9], ['igel', 44, 20, 13], ['vogel', 20, 74, 9], ['hase', 70, 26, 11], ['schmetterling', 52, 58, 8], ['eichhoernchen', 84, 40, 11], ['frosch', 16, 14, 11], ['biene', 36, 50, 7], ['maus', 80, 12, 9], ['ente', 57, 34, 11], ['apfel', 73, 72, 5], ['katze', 28, 28, 11], ['haus', 41, 38, 12], ['huhn', 5, 30, 11], ['kuh', 60, 44, 11], ['erdbeere', 47, 5, 6], ['sonne', 44, 78, 14], ['ball', 32, 18, 7], ['winken', 86, 16, 13]];
 
 // P bleibt auf dem Gerät gespeichert, S ist der laufende Spielstand
-let P = { lang: 'de', sound: true, max: 5, limit: 10, box: [], stats: {}, own: '' };
-let S = { screen: 'home', game: 'count', round: 0, total: ROUNDS, list: [], task: null, tapped: [], wrong: [], msg: 'hello', pose: 'winken', since: 0, solved: false };
-let timer = 0;
+let P = { lang: 'de', sound: true, max: 5, limit: 10, box: [], stats: {}, own: '', wald: 0 };
+let S = { screen: 'home', tab: 0, game: 'count', round: 0, total: ROUNDS, list: [], task: null, x: {}, tapped: [], wrong: [], versucht: false, msg: 'hello', pose: 'winken', since: 0, solved: false };
+let uhren = [];
+const spaeter = (f, ms) => uhren.push(setTimeout(f, ms));
+const stopp = () => { uhren.forEach(clearTimeout); uhren = []; };
 
 const T = () => SPRACHEN[P.lang];
 const num = n => new Intl.NumberFormat(T().digits).format(n);
-const text = () => S.msg === 'yes' ? T().yes[S.round % 4] : T()[S.msg];
+const name = g => T()['n_' + g] || T()[g];
+const gross = g => g[0].toUpperCase() + g.slice(1);
+const text = () => S.msg === 'yes' ? T().yes[S.round % 4] : S.msg === 'page' ? name(S.task.word) : S.msg === 'wald' ? T().waldText(num(P.wald), num(WALD.length)) : T()[S.msg];
 const save = () => { try { localStorage.setItem('flinki', JSON.stringify(P)); } catch {} };
 const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
@@ -28,53 +43,81 @@ function speak(words) {
   } catch {}
 }
 const wort = () => S.task?.g === 'letter' ? T().words[S.task.word][0] : '';
-const sprich = () => speak(text() + (S.screen === 'play' && !S.solved && wort() ? ' ' + wort() : ''));
+function sprich() {
+  const feld = S.screen === 'play' && SPIELFELD[S.task.g];
+  const dazu = S.screen !== 'play' ? '' : S.solved ? feld?.fakt?.(S.task, H) || '' : wort() || feld?.sagt?.(S.task, H) || '';
+  speak(text() + ' ' + dazu);
+}
 
 /* ---------- Spielablauf ---------- */
+// Helfer für die Spiele in spiele.js
+const H = {
+  get S() { return S; }, get frage() { return T().dir === 'rtl' ? '؟' : '?'; },
+  T, num, W: () => WISSEN[P.lang], S_sound: () => P.sound, spaeter, sprich,
+  neu: () => draw(), sage: w => speak(w), gut: w => gut(w), falsch: () => falsch(),
+  weiter() { S.round++; next(); }
+};
 function newTask() {
+  stopp();
   if (S.list.length) S.task = Aufgaben.fertig(S.list[S.round], T());
   else {
-    const alt = S.task && Aufgaben.id(S.task);
-    for (let i = 0; i < 20; i++) { S.task = Aufgaben.neu(S.game, P.max, T(), P.lang); if (Aufgaben.id(S.task) !== alt) break; }
+    const alt = S.task;
+    const g = S.game === 'mix' ? BUNT.filter(x => x !== alt?.g)[Math.floor(Math.random() * (BUNT.length - (alt ? 1 : 0)))] : S.game;
+    for (let i = 0; i < 20; i++) { S.task = Aufgaben.neu(g, P.max, T(), P.lang); if (!alt || Aufgaben.id(S.task) !== Aufgaben.id(alt)) break; }
   }
-  Object.assign(S, { tapped: [], wrong: [], solved: false, pose: 'erklaeren', msg: FRAGE[S.task.g] });
+  const g = S.task.g;
+  Object.assign(S, { x: {}, tapped: [], wrong: [], versucht: false, solved: false, pose: 'erklaeren', msg: g === 'page' ? 'page' : 'q' + gross(g) });
 }
+function los() { draw(); sprich(); SPIELFELD[S.task.g]?.los?.(S.task, S.x, H); }
 function start(game) {
-  clearTimeout(timer);
-  const list = game === 'own' ? Aufgaben.lies(P.own).tasks : game === 'repeat' ? Aufgaben.faellig(P.box, Date.now(), P.lang).slice(0, 10) : [];
+  stopp();
+  const list = game === 'own' ? Aufgaben.lies(P.own).tasks : game === 'repeat' ? Aufgaben.faellig(P.box, Date.now(), P.lang).slice(0, 10) : STORYS.includes(game) ? Aufgaben.geschichte(game) : [];
   if ((game === 'own' || game === 'repeat') && !list.length) return goHome();
   if (!S.since) S.since = Date.now();
-  Object.assign(S, { game, list, total: list.length || ROUNDS, round: 0, screen: 'play', task: null });
-  newTask(); draw(); sprich();
+  Object.assign(S, { game, list, total: list.length || KURZ[game] || ROUNDS, round: 0, screen: 'play', task: null });
+  newTask(); los();
 }
 function goHome() {
-  clearTimeout(timer);
+  stopp();
   Object.assign(S, { screen: 'home', msg: 'hello', pose: 'winken', task: null, round: 0, list: [] });
   draw(); sprich();
 }
+function zeigeWald() { stopp(); Object.assign(S, { screen: 'wald', msg: 'wald', pose: 'winken', task: null }); draw(); sprich(); }
+
+// Nur der erste Versuch zählt für Übersicht und Merkkasten
+function zaehle(ok) {
+  if (S.versucht || S.task.g === 'pairs') return;
+  S.versucht = true;
+  const s = P.stats[S.task.g] ||= { ok: 0, all: 0 };
+  s.all++; if (ok) s.ok++;
+  P.box = Aufgaben.merke(P.box, S.task, ok, Date.now()); save();
+}
+function falsch() {
+  zaehle(false);
+  S.tapped = []; S.pose = 'denken'; S.msg = 'h' + gross(S.task.g);
+  draw(); speak(text());
+}
+function gut(gesagt = '') {
+  zaehle(true); stopp();
+  S.solved = true; S.round++; S.pose = 'jubeln'; S.msg = 'yes';
+  draw(); hop();
+  const fakt = SPIELFELD[S.task.g]?.fakt?.(S.task, H);
+  speak((gesagt ? gesagt + '. ' : '') + text() + (fakt ? ' ' + fakt : ''));
+  if (!fakt) spaeter(next, 2300); // Fakten soll man in Ruhe lesen können
+}
 function answer(n) {
   if (S.solved || S.wrong.includes(n)) return;
-  const t = S.task, ok = n === t.r;
-  if (!S.wrong.length) { // nur der erste Versuch zählt für Übersicht und Merkkasten
-    const s = P.stats[t.g] ||= { ok: 0, all: 0 };
-    s.all++; if (ok) s.ok++;
-    P.box = Aufgaben.merke(P.box, t, ok, Date.now()); save();
-  }
-  if (!ok) {
-    S.wrong.push(n); S.tapped = []; S.pose = 'denken'; S.msg = TIPP[t.g];
-    draw(); return sprich();
-  }
-  S.solved = true; S.round++; S.pose = 'jubeln'; S.msg = 'yes';
-  draw(); hop(); speak((typeof n === 'number' ? num(n) + '. ' : wort() ? wort() + '. ' : '') + text());
-  timer = setTimeout(next, 2300);
+  if (n !== S.task.r) { S.wrong.push(n); return falsch(); }
+  gut(!SPIELFELD[S.task.g] && typeof n === 'number' ? num(n) : wort());
 }
 function next() {
+  if (S.round < S.total) { newTask(); return los(); }
+  stopp();
   const rest = S.since && Date.now() - S.since > P.limit * 60000;
-  if (S.round < S.total) newTask();
-  else {
-    Object.assign(S, { screen: rest ? 'bye' : 'end', msg: rest ? 'bye' : 'done', pose: rest ? 'winken' : 'jubeln' });
-    if (rest) S.since = 0;
-  }
+  S.dazu = P.wald < WALD.length ? P.wald : -1;
+  if (S.dazu >= 0) { P.wald++; save(); }
+  Object.assign(S, { screen: rest ? 'bye' : 'end', msg: rest ? 'bye' : 'done', pose: rest ? 'winken' : 'jubeln' });
+  if (rest) S.since = 0;
   draw(); sprich();
 }
 function hop() { const p = $('pose'); p.classList.remove('hop'); void p.offsetWidth; p.classList.add('hop'); }
@@ -86,6 +129,12 @@ function tap(i) {
 
 /* ---------- Anzeige ---------- */
 const bild = (pic, n) => `<span class="thing"><img src="img/${pic}.webp" alt=""></span>`.repeat(n);
+function feld() {
+  const t = S.task, spiel = SPIELFELD[t.g], k = document.activeElement?.dataset?.k;
+  $('feld').className = 'f-' + t.g;
+  $('feld').innerHTML = spiel.feld(t, S.x, H) + (S.solved && spiel.fakt ? `<button data-k="__weiter" class="breit">${T().ok}</button>` : '');
+  if (k) $('feld').querySelector(`[data-k="${CSS.escape(k)}"]:not(:disabled)`)?.focus({ preventScroll: true });
+}
 function karte() {
   const t = S.task, op = t.op || t.g, zeigen = { count: t.a, plus: t.a + t.b, minus: t.a, times: t.a * t.b }[op];
   const sachen = zeigen > 0 && zeigen <= (op === 'times' ? 25 : 20) && (t.g !== 'own' || op !== 'times' || Math.max(t.a, t.b) <= 6);
@@ -109,34 +158,42 @@ function karte() {
 
   $('word').hidden = t.g !== 'letter';
   if (t.g === 'letter') {
-    const w = wort(), luecke = P.lang === 'ar' ? '؟ـ' + w.slice(1) : '_' + w.slice(1);
+    const w = wort(), luecke = P.lang === 'ar' ? ('أدذرزو'.includes(w[0]) ? '؟ ' : '؟ـ') + w.slice(1) : '_' + w.slice(1);
     $('word').innerHTML = `<img src="img/${t.word}.webp" alt=""><span>${S.solved ? w : S.wrong.length ? luecke : ''}</span>`;
     $('word').ariaLabel = T().listen;
   }
 }
 function antworten() {
-  const t = S.task, zwei = t.g === 'compare';
-  $('card').hidden = zwei; $('answers').className = zwei ? 'two' : '';
+  const t = S.task, zwei = t.g === 'compare', spiel = SPIELFELD[t.g];
+  $('card').hidden = zwei || !!spiel; $('feld').hidden = !spiel;
+  $('answers').hidden = !t.options || spiel?.versteckt?.(S.x) || (S.solved && spiel?.fakt);
+  $('answers').className = zwei ? 'two' : 'a-' + t.g;
+  if (!t.options) return;
   $('answers').style.setProperty('--s', Math.max(t.a, t.b) <= 4 ? '62px' : '44px');
   $('answers').innerHTML = t.options.map((n, i) => {
     const no = S.wrong.includes(n), ok = S.solved && n === t.r;
     const seite = i === (T().dir === 'rtl' ? 1 : 0) ? T().left : T().right;
-    const inhalt = zwei ? `<span class="group">${bild(t.pic, t[n])}</span>${S.solved || S.wrong.length ? `<span>${num(t[n])}</span>` : ''}` : typeof n === 'number' ? num(n) : n;
+    const inhalt = spiel?.wahl ? spiel.wahl(n, t, H) : zwei ? `<span class="group">${bild(t.pic, t[n])}</span>${S.solved || S.wrong.length ? `<span>${num(t[n])}</span>` : ''}` : typeof n === 'number' ? num(n) : n;
     return `<button data-n="${n}" ${zwei ? `aria-label="${seite}"` : ''} class="${no ? 'no' : ok ? 'right' : ''}" ${no || S.solved ? 'disabled' : ''}>${inhalt}</button>`;
   }).join('');
 }
 function startseite() {
   const t = T(), wieder = Aufgaben.faellig(P.box, Date.now(), P.lang).length, eigene = Aufgaben.lies(P.own).tasks.length;
-  const extra = [wieder && ['repeat', 'sonne', wieder], eigene && ['own', 'buch', eigene]].filter(Boolean);
-  $('games').innerHTML = [...extra, ...SPIELE].map(([g, p, n]) => `<button data-game="${g}" class="${n ? 'extra' : ''}"><img src="img/${p}.webp" alt=""><span>${t[g]}</span>${n ? `<b>${num(n)}</b>` : ''}</button>`).join('');
-  $('level').innerHTML = `<span>${t.upTo}</span>` + [5, 10, 20].map(n => `<button data-max="${n}" aria-pressed="${n === P.max}">${num(n)}</button>`).join('');
+  const kachel = ([g, p, n], k = '') => `<button data-game="${g}" class="${k}"><img src="img/${p}.webp" alt=""><span>${name(g)}</span>${n ? `<b>${num(n)}</b>` : ''}</button>`;
+  $('extra').innerHTML = [['mix', 'stern'], ['wald', 'baum', P.wald], wieder && ['repeat', 'katze', wieder], eigene && ['own', 'buch', eigene]].filter(Boolean).map(e => kachel(e, 'extra')).join('');
+  $('tabs').innerHTML = BEREICHE.map(([b, p], i) => `<button data-tab="${i}" aria-pressed="${i === S.tab}"><img src="img/${p}.webp" alt=""><span>${t['b_' + b]}</span></button>`).join('');
+  $('games').innerHTML = BEREICHE[S.tab][2].map(s => kachel(s)).join('');
+  const zahlen = S.tab === 0 || S.tab === 3;
+  $('level').hidden = S.tab === 4;
+  $('level').innerHTML = `<span>${zahlen ? t.upTo : t.level}</span>` + [5, 10, 20].map((n, i) => `<button data-max="${n}" aria-pressed="${n === P.max}">${num(zahlen ? n : i + 1)}</button>`).join('');
 }
+const waldBild = n => WALD.slice(0, n).map(([p, l, u, b]) => `<img src="img/${p}.webp" alt="" style="left:${l}%;bottom:${u}%;width:${b}%">`).join('');
 function draw() {
-  const t = T(), play = S.screen === 'play', home = S.screen === 'home', over = !play && !home;
+  const t = T(), play = S.screen === 'play', home = S.screen === 'home', wald = S.screen === 'wald', over = !play && !home && !wald;
   document.documentElement.lang = P.lang; document.documentElement.dir = t.dir;
   $('app').className = S.screen;
-  $('home').hidden = !home; $('play').hidden = !play; $('end').hidden = !over;
-  $('homeBtn').style.visibility = $('stars').style.visibility = home ? 'hidden' : '';
+  $('home').hidden = !home; $('play').hidden = !play; $('end').hidden = !over; $('wald').hidden = !wald;
+  $('homeBtn').style.visibility = home ? 'hidden' : ''; $('stars').style.visibility = home || wald ? 'hidden' : '';
   $('stars').innerHTML = S.total > 5 ? `<img src="img/stern.webp" alt="">${num(S.round)} / ${num(S.total)}`
     : Array.from({ length: S.total }, (_, i) => `<img src="img/stern.webp" alt="" class="${i < S.round ? 'on' : 'off'}">`).join('');
   $('say').textContent = text();
@@ -147,15 +204,18 @@ function draw() {
   $('note').textContent = t.note; $('parents').textContent = t.parents;
   $('parents').hidden = $('note').hidden = play;
   if (home) startseite();
-  if (play) { karte(); antworten(); }
+  if (play) { SPIELFELD[S.task.g] ? feld() : karte(); antworten(); }
+  if (wald) $('waldBild').innerHTML = waldBild(P.wald);
   if (over) {
-    $('won').innerHTML = '<img src="img/stern.webp" alt="">'.repeat(5);
+    $('won').innerHTML = '<img src="img/stern.webp" alt="">'.repeat(Math.min(5, S.total));
+    $('dazu').hidden = S.dazu < 0;
+    if (S.dazu >= 0) $('dazu').innerHTML = `<img src="img/${WALD[S.dazu][0]}.webp" alt=""><span>${t.newInWald}</span>`;
     $('again').textContent = t.again; $('again').hidden = S.screen === 'bye'; $('toHome').textContent = t.home;
   }
 }
 
 /* ---------- Eltern-Bereich ---------- */
-let schloss = 0, vorher = null;
+let schloss = 0;
 function eltern(msg = '') {
   const t = T();
   for (const [id, k] of Object.entries({ aTitle: 'parents', aClose: 'close', gateOk: 'ok', ownT: 'ownTitle', ownH: 'ownHelp', ownSave: 'save', rowAdd: 'addRow', timeT: 'time', statT: 'stats', statH: 'statsHelp', reset: 'reset', privacy: 'privacy' })) $(id).textContent = t[k];
@@ -163,20 +223,20 @@ function eltern(msg = '') {
   $('msg').textContent = msg;
   $('rowPick').innerHTML = [2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<option value="${n}">× ${num(n)}</option>`).join('');
   $('time').innerHTML = [5, 10, 15, 20].map(n => `<button data-min="${n}" aria-pressed="${n === P.limit}">${num(n)} ${t.min}</button>`).join('');
-  const gespielt = [...SPIELE.map(s => s[0]), 'own'].filter(g => P.stats[g]?.all);
+  const gespielt = [...ALLE, 'quiz', 'own'].filter(g => P.stats[g]?.all);
   $('statH').hidden = !gespielt.length;
-  $('stats').innerHTML = gespielt.map(g => { const { ok, all } = P.stats[g]; return `<div><span>${t[g]}</span><u style="--w:${Math.round(ok / all * 100)}%"></u><span>${num(ok)} / ${num(all)}</span></div>`; }).join('') || esc(t.none);
+  $('stats').innerHTML = gespielt.map(g => { const { ok, all } = P.stats[g]; return `<div><span>${name(g)}</span><u style="--w:${Math.round(ok / all * 100)}%"></u><span>${num(ok)} / ${num(all)}</span></div>`; }).join('') || esc(t.none);
   $('openT').textContent = `${t.open}: ${num(P.box.length)}`;
 }
 function oeffne() {
   const a = 6 + Math.floor(Math.random() * 4), b = 6 + Math.floor(Math.random() * 4);
-  schloss = a * b; vorher = document.activeElement;
-  clearTimeout(timer); try { speechSynthesis.cancel(); } catch {}
+  schloss = a * b;
+  stopp(); try { speechSynthesis.cancel(); } catch {}
   eltern(); $('gateQ').textContent = `${T().gate} ${num(a)} × ${num(b)}?`;
   $('gateA').value = ''; $('gate').hidden = false; $('inside').hidden = true; $('ownText').value = P.own;
   $('adult').hidden = false; $('app').inert = true; $('gateA').focus();
 }
-function schliesse() { $('adult').hidden = true; $('app').inert = false; draw(); (vorher || $('parents')).focus(); }
+function schliesse() { $('adult').hidden = true; $('app').inert = false; draw(); $('parents').focus(); }
 const ziffern = s => +s.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 $('gate').onsubmit = e => {
   e.preventDefault();
@@ -197,7 +257,7 @@ $('time').onclick = e => { const b = e.target.closest('[data-min]'); if (b) { P.
 let sicher = false;
 $('reset').onclick = () => {
   if (!sicher) { sicher = true; $('reset').textContent = T().resetSure; setTimeout(() => { sicher = false; $('reset').textContent = T().reset; }, 4000); return; }
-  sicher = false; P.box = []; P.stats = {}; save(); eltern();
+  sicher = false; P.box = []; P.stats = {}; P.wald = 0; save(); eltern();
 };
 $('parents').onclick = oeffne; $('aClose').onclick = schliesse;
 $('adult').onkeydown = e => { if (e.key === 'Escape') schliesse(); };
@@ -206,7 +266,7 @@ $('adult').onkeydown = e => { if (e.key === 'Escape') schliesse(); };
 $('lang').innerHTML = Object.entries(SPRACHEN).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
 $('lang').onchange = e => {
   P.lang = e.target.value; save();
-  if (S.screen === 'play' && S.task.g === 'letter') return start(S.game); // Buchstaben gehören zur Sprache
+  if (S.screen === 'play' && (AN_SPRACHE.includes(S.task.g) || S.game === 'mix')) return start(S.game); // Wörter gehören zur Sprache
   draw(); sprich();
 };
 $('sound').onclick = () => { P.sound = !P.sound; save(); draw(); sprich(); };
@@ -214,7 +274,15 @@ $('listen').onclick = sprich;
 $('word').onclick = () => speak(wort());
 $('homeBtn').onclick = $('toHome').onclick = goHome;
 $('again').onclick = () => start(S.game);
-$('games').onclick = e => { const b = e.target.closest('[data-game]'); if (b) start(b.dataset.game); };
+$('games').onclick = $('extra').onclick = e => { const b = e.target.closest('[data-game]'); if (b) b.dataset.game === 'wald' ? zeigeWald() : start(b.dataset.game); };
+$('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { S.tab = +b.dataset.tab; draw(); $('tabs').querySelector(`[data-tab="${S.tab}"]`).focus({ preventScroll: true }); speak(T()['b_' + BEREICHE[S.tab][0]]); } };
+$('dazu').onclick = zeigeWald;
+$('feld').onclick = e => {
+  const b = e.target.closest('[data-k]');
+  if (!b || b.disabled) return;
+  if (b.dataset.k === '__weiter') return next();
+  if (!S.solved) SPIELFELD[S.task.g].klick(b.dataset.k, S.task, S.x, H);
+};
 $('level').onclick = e => { const b = e.target.closest('[data-max]'); if (b) { P.max = +b.dataset.max; save(); draw(); } };
 $('answers').onclick = e => { const b = e.target.closest('[data-n]'); if (b) answer(isNaN(b.dataset.n) ? b.dataset.n : +b.dataset.n); };
 $('things').onclick = e => { const b = e.target.closest('[data-i]'); if (b && !b.disabled) tap(+b.dataset.i); };
@@ -231,13 +299,14 @@ function boot(old) {
     if (Array.isArray(p.box)) P.box = p.box.filter(k => k?.t && k.due);
     if (p.stats && typeof p.stats === 'object') P.stats = p.stats;
     if (typeof p.own === 'string') P.own = p.own;
+    if (p.wald > 0) P.wald = Math.min(WALD.length, Math.floor(p.wald));
   } catch {}
   if (SPRACHEN[location.hash.slice(1)]) P.lang = location.hash.slice(1); // z. B. spielen/#tr
   if (old?.S?.screen) { S = { ...S, ...old.S }; P = { ...P, ...old.P }; }
   draw();
-  if (S.solved && S.screen === 'play') timer = setTimeout(next, 1500);
+  if (S.screen === 'play') { if (!S.solved) { if (SPIELFELD[S.task.g]) { S.x = {}; draw(); SPIELFELD[S.task.g].los?.(S.task, S.x, H); } } else if (!SPIELFELD[S.task.g]?.fakt) spaeter(next, 1500); }
 }
-addEventListener('hashchange', () => { const l = location.hash.slice(1); if (SPRACHEN[l] && l !== P.lang) { P.lang = l; save(); S.screen === 'play' && S.task.g === 'letter' ? goHome() : draw(); } });
+addEventListener('hashchange', () => { const l = location.hash.slice(1); if (SPRACHEN[l] && l !== P.lang) { P.lang = l; save(); S.screen === 'play' ? goHome() : draw(); } });
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ S, P }));
 if (hot?.ready) hot.ready(d => boot(d)); else boot(hot?.data);

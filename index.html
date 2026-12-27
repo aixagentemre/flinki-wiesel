@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flinki Wiesel: Rechnen üben ohne Abo</title>
-<meta name="claude:search" content="Website for Flinki Wiesel, a free open-source learning app for children around six to eight. An illustrated forest classroom with a cartoon weasel teacher, the playable game embedded, an overview of seven maths and letter games, notes for parents on breaks and privacy, and how to help with translations. German, English, Turkish, Arabic. Also: landing page, Startseite, Lern-App.">
-<meta name="description" content="Flinki Wiesel übt mit Kindern von 6 bis 8 Jahren Rechnen und erste Buchstaben. Kostenlos, ohne Werbung, ohne Konto und Open Source.">
-<meta property="og:title" content="Flinki Wiesel – Rechnen üben, ganz ohne Abo">
+<title>Flinki Wiesel: Spielend lernen ohne Abo</title>
+<meta name="claude:search" content="Website for Flinki Wiesel, a free open-source learning app for children around six to eight. An illustrated forest classroom with a cartoon weasel teacher, the playable game embedded, an overview of 25 games about maths, puzzles, words, money and animals, notes for parents on breaks and privacy, and how to help with translations. German, English, Turkish, Arabic. Also: landing page, Startseite, Lern-App.">
+<meta name="description" content="Flinki Wiesel übt mit Kindern von 6 bis 8 Jahren Rechnen, Knobeln und Wörter und erklärt Geld und Tiere. Kostenlos, ohne Werbung, ohne Konto und Open Source.">
+<meta property="og:title" content="Flinki Wiesel – Spielend lernen, ganz ohne Abo">
 <meta property="og:description" content="Kostenlose Lern-App für Kinder von 6 bis 8 Jahren. Ohne Werbung, ohne Konto.">
 <meta property="og:image" content="bilder/titel.webp">
 <meta name="theme-color" content="#ff9a3d">
@@ -66,7 +66,7 @@ p{margin:0;max-width:62ch}img{max-width:100%;display:block}a{color:inherit}
 </style>
 <section id="start">
  <div>
-  <h1 data-t="h1">Rechnen üben mit Flinki, ganz ohne Abo</h1>
+  <h1 data-t="h1">Spielend lernen mit Flinki, ganz ohne Abo</h1>
   <p data-t="lead">Eine Lern-App für Kinder von etwa 6 bis 8 Jahren. Kostenlos, ohne Werbung und ohne Konto. Bei Fehlern gibt Flinki einen Tipp und verrät nicht gleich die Lösung.</p>
   <div class="row"><a class="btn go play" href="spielen/" data-t="play">Jetzt spielen</a><a class="btn" href="#eltern" data-t="nav2">Für Eltern</a></div>
  </div>
@@ -88,7 +88,7 @@ ul.plain b{display:block;font-size:20px;line-height:1.25}
   <p data-t="tryP">Das ist die echte App. Such dir ein Spiel aus und tipp los.</p>
   <ul class="plain">
    <li><img src="spielen/img/apfel.webp" alt=""><span><b data-t="f1">Antippen und mitzählen</b><span data-t="f1p">Kinder können jeden Apfel einzeln antippen, die Zahl erscheint sofort.</span></span></li>
-   <li><img src="spielen/img/stern.webp" alt=""><span><b data-t="f2">Kurze Runden</b><span data-t="f2p">Fünf Aufgaben, fünf Sterne. Das schafft man auch vor dem Abendessen.</span></span></li>
+   <li><img src="spielen/img/stern.webp" alt=""><span><b data-t="f2">Kurze Runden</b><span data-t="f2p">Meist fünf Aufgaben, fünf Sterne. Das schafft man auch vor dem Abendessen.</span></span></li>
    <li><img src="spielen/img/ente.webp" alt=""><span><b data-t="f3">Wird vorgelesen</b><span data-t="f3p">Flinki liest die Fragen vor, wenn das Gerät eine passende Stimme hat.</span></span></li>
   </ul>
  </div>
@@ -97,24 +97,23 @@ ul.plain b{display:block;font-size:20px;line-height:1.25}
 
 <style>
 #spiele{background:var(--green);border-block:var(--line)}
-#liste{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 26px}
-#liste li{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-content:start}
-#liste img{height:96px;width:110px;object-fit:contain;object-position:left center}
-[dir=rtl] #liste img{object-position:right center}
-#liste li.big{grid-column:span 2;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;align-content:center;background:var(--orange);border:var(--line);border-radius:28px;padding:16px 22px}
-#liste li.big img{width:104px}
-@media(max-width:800px){#liste{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}#liste img{height:76px}#liste p{font-size:16px;line-height:1.4}}
+#liste{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 36px}
+#liste li{display:grid;gap:8px;align-content:start}
+#liste li>div{display:flex;gap:8px;align-items:end;height:84px}
+#liste img{height:76px;width:auto;max-width:25%;object-fit:contain}
+#liste .wald{align-content:end;min-height:230px;padding:18px 20px;border:var(--line);border-radius:28px;background:linear-gradient(#fff8e600 20%,#fff8e6f2 58%),url(spielen/img/wald.webp) center 40%/cover}
+@media(max-width:900px){#liste{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#liste{grid-template-columns:minmax(0,1fr);gap:32px}}
 </style>
 <section id="spiele" class="band">
- <h2 data-t="games">Sieben Spiele, von Zählen bis Einmaleins</h2>
+ <h2 data-t="games">25 Spiele in fünf Bereichen</h2>
  <ul id="liste">
-  <li><img src="spielen/img/apfel.webp" alt=""><h3 data-t="g1">Zählen</h3><p data-t="g1p">Wie viele siehst du?</p></li>
-  <li><img src="spielen/img/erdbeere.webp" alt=""><h3 data-t="g2">Plus</h3><p data-t="g2p">Zwei Gruppen zusammenzählen.</p></li>
-  <li><img src="spielen/img/eichel.webp" alt=""><h3 data-t="g3">Minus</h3><p data-t="g3p">Was bleibt übrig?</p></li>
-  <li><img src="spielen/img/fisch.webp" alt=""><h3 data-t="g4">Vergleichen</h3><p data-t="g4p">Auf welcher Seite sind mehr?</p></li>
-  <li><img src="spielen/img/baum.webp" alt=""><h3 data-t="g5">Zahlenreihe</h3><p data-t="g5p">Welche Zahl fehlt?</p></li>
-  <li><img src="spielen/img/stern.webp" alt=""><h3 data-t="g6">Einmaleins</h3><p data-t="g6p">Reihe für Reihe, erst mit Bildern, dann ohne.</p></li>
-  <li class="big"><img src="spielen/img/ente.webp" alt=""><div><h3 data-t="g7">Erste Buchstaben</h3><p data-t="g7p">Womit fängt Ente an? Jede Sprache hat eigene Wörter, bei denen man den ersten Buchstaben gut hört.</p></div></li>
+  <li><div><img src="spielen/img/apfel.webp" alt=""><img src="spielen/img/erdbeere.webp" alt=""><img src="spielen/img/frosch.webp" alt=""><img src="spielen/img/ball.webp" alt=""></div><h3 data-t="g1">Rechnen</h3><p data-t="g1p">Zählen, Plus, Minus, Vergleichen, Zahlenreihe, Einmaleins, Zahlen sortieren und mit Flinki von Stein zu Stein hüpfen.</p></li>
+  <li><div><img src="spielen/img/schluessel.webp" alt=""><img src="spielen/img/schmetterling.webp" alt=""><img src="spielen/img/maus.webp" alt=""><img src="spielen/img/vogel.webp" alt=""></div><h3 data-t="g2">Knobeln</h3><p data-t="g2p">Muster fortsetzen, spiegeln, Paare finden, merken, was fehlt, und Melodien nachspielen.</p></li>
+  <li><div><img src="spielen/img/buch.webp" alt=""><img src="spielen/img/ente.webp" alt=""><img src="spielen/img/haus.webp" alt=""><img src="spielen/img/sonne.webp" alt=""></div><h3 data-t="g3">Wörter und Uhr</h3><p data-t="g3p">Erste Buchstaben hören, Wörter legen und die Uhr lesen. Jede Sprache hat eigene Wörter.</p></li>
+  <li><div><img src="spielen/img/muenzen.webp" alt=""><img src="spielen/img/gold.webp" alt=""><img src="spielen/img/spardose.webp" alt=""><img src="spielen/img/brot.webp" alt=""></div><h3 data-t="g4">Geld verstehen</h3><p data-t="g4p">Was ist Geld, wo kommt es her, und was hat es mit Gold auf sich? Dazu einkaufen, sparen und überlegen: Brauche ich das?</p></li>
+  <li><div><img src="spielen/img/igel.webp" alt=""><img src="spielen/img/loewe.webp" alt=""><img src="spielen/img/pinguin.webp" alt=""><img src="spielen/img/delfin.webp" alt=""></div><h3 data-t="g5">Tiere kennenlernen</h3><p data-t="g5p">Wer frisst was, wer lebt wo, und wer bin ich? Nach jeder Aufgabe gibt es etwas zum Staunen.</p></li>
+  <li class="wald"><h3 data-t="g6">Mein Wald</h3><p data-t="g6p">Nach jeder Runde zieht etwas Neues in den eigenen Wald ein. Nichts geht verloren, wenn man mal ein paar Tage nicht spielt.</p></li>
  </ul>
 </section>
 
@@ -171,7 +170,7 @@ dl{margin:0;display:grid;gap:18px}dt{font-size:21px;font-weight:800;line-height:
    <tr><td data-t="yours">Deine Sprache</td><td data-t="open">noch offen</td></tr>
   </tbody></table>
   <div class="row"><a class="btn go" href="https://github.com/aixagentemre/flinki-wiesel/blob/main/MITMACHEN.md" target="_blank" rel="noopener" data-t="joinB">So kannst du helfen</a><a class="btn" href="https://github.com/aixagentemre/flinki-wiesel" target="_blank" rel="noopener" data-t="code">Code auf GitHub</a></div>
-  <p data-t="young">Das Projekt ist noch jung (Version 0.3) und wurde noch nicht in Schulen getestet. Rückmeldungen von Eltern und Lehrkräften helfen sehr.</p>
+  <p data-t="young">Das Projekt ist noch jung (Version 0.4) und wurde noch nicht in Schulen getestet. Rückmeldungen von Eltern und Lehrkräften helfen sehr.</p>
  </div>
  <img class="bild" src="bilder/welt.webp" alt="" loading="lazy">
 </section>

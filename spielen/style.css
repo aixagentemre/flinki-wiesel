@@ -123,3 +123,115 @@ footer button{min-height:44px;padding:0 16px;font-size:16px;font-weight:700;box-
  #stats div{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- Startseite: Bereiche ---------- */
+#extra{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+#extra button,#games button{position:relative;display:flex;align-items:center;gap:10px;min-height:64px;padding:6px 12px;font-size:20px;font-weight:800;line-height:1.05;text-align:start}
+#extra button{background:var(--orange)}
+#extra img{width:42px;height:42px;object-fit:contain;flex:none}
+#extra b{position:absolute;top:-10px;inset-inline-end:-6px;min-width:30px;height:30px;border-radius:15px;background:var(--ink);color:#fff;font-size:18px;line-height:30px;text-align:center}
+#tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px}
+#tabs button{display:grid;justify-items:center;gap:2px;padding:7px 2px 5px;border-radius:16px;box-shadow:none;font-size:16px;font-weight:700;line-height:1.1;background:#fff8e6d9}
+#tabs img{width:38px;height:38px;object-fit:contain}
+#tabs button[aria-pressed=true]{background:var(--yes);box-shadow:0 4px 0 var(--ink)}
+#home{align-self:start;padding-top:4px}
+
+/* ---------- Spiele mit eigener Bedienung ---------- */
+#feld{background:var(--cream);border:var(--line);border-radius:28px;padding:18px 14px;min-height:270px;display:grid;align-content:center;justify-items:center;gap:16px;text-align:center}
+#feld button:disabled{cursor:default}
+.breit{min-height:56px;padding:6px 26px;font-size:21px;font-weight:800;background:var(--orange)}
+.summe{font-size:36px;font-weight:800;line-height:1.1}
+.steine{display:flex;flex-wrap:wrap;justify-content:center;gap:30px 6px;padding-top:26px}
+.steine button{position:relative;width:62px;height:46px;padding:0;border-radius:50%;background:#cdbfa9;font-size:22px;font-weight:800;box-shadow:0 5px 0 #8a7a63}
+.steine button.hier{background:var(--yes)}
+.steine button img{position:absolute;bottom:26px;left:50%;width:50px;transform:translateX(-50%)}
+.steine button.hier span{position:relative;top:6px}
+.reihe{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.kugel{min-width:62px;height:62px;padding:0 8px;border-radius:50%;background:var(--orange);font-size:28px;font-weight:800;line-height:1}
+.kugel:disabled{opacity:.25;box-shadow:none}
+.ziel span{width:56px;height:56px;border:3px dashed var(--ink);border-radius:16px;font-size:26px;font-weight:800;line-height:50px;background:#fff}
+.ziel span.voll{border-style:solid;background:var(--yes)}
+.muster{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.muster img,.luecke{width:62px;height:62px;object-fit:contain}
+.muster.gross{gap:16px;max-width:420px}.muster.gross img,.muster.gross .luecke{width:86px;height:86px}
+.luecke{border:3px dashed var(--ink);border-radius:16px;background:#ffe3c4;font-size:34px;font-weight:800;display:grid;place-items:center}
+img.neu{animation:hop .5s 2}
+.spiegel{display:grid;grid-template-columns:repeat(var(--sp),minmax(0,56px));gap:4px;width:100%;justify-content:center}
+.spiegel>*{aspect-ratio:1;border:2px solid var(--ink);border-radius:10px;background:#fff;box-shadow:none;padding:0;min-height:0}
+.spiegel .an{background:#2e9e8f}
+.spiegel .achse{position:relative}
+.spiegel .achse::before{content:'';position:absolute;inset:-6px auto -6px -7px;width:6px;border-radius:3px;background:var(--ink)}
+.karten{display:grid;grid-template-columns:repeat(3,minmax(0,96px));gap:10px;width:100%;justify-content:center}
+.karten.k8,.karten.k12{grid-template-columns:repeat(4,minmax(0,88px))}
+.karten button{aspect-ratio:1;padding:6px;border-radius:16px;display:grid;place-items:center;box-shadow:0 4px 0 var(--ink)}
+.karten .zu{background:#2e9e8f radial-gradient(circle at 50% 50%,#ffffff40 0 22%,transparent 23%)}
+.karten .auf{background:#fff}.karten .da{background:var(--yes)}
+.karten button>img{width:100%;height:100%;object-fit:contain;min-height:0}
+.karten b{font-size:38px;line-height:1}
+.menge{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;align-content:center;width:100%}
+.menge img{width:30%;aspect-ratio:1;object-fit:contain}.menge.m1 img{width:60%}.menge.m2 img{width:42%}
+.chor{display:grid;grid-template-columns:repeat(4,minmax(0,110px));gap:10px;width:100%;justify-content:center}
+.saenger{aspect-ratio:1;padding:8px;display:grid;place-items:center}
+.saenger img{width:100%;height:100%;object-fit:contain;min-height:0}
+.s0{background:#cdeb9f}.s1{background:#d9d4f2}.s2{background:#ffe48a}.s3{background:#bfe3f7}
+.saenger.singt{transform:translateY(-10px) scale(1.06);box-shadow:0 12px 0 var(--ink);background:#fff}
+.punkte{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:380px}
+.punkte i{width:22px;height:22px;border:3px solid var(--ink);border-radius:50%;background:#fff}
+.punkte i.an{background:var(--yes)}.punkte.geld i{width:30px;height:30px}.punkte.geld i.an{background:#ffc93d}.punkte i.neu{background:var(--yes)}
+.wortbild{border:0;background:none;box-shadow:none;padding:0}.wortbild img{width:120px;height:120px;object-fit:contain}
+.legen{font-size:44px;font-weight:800;line-height:1.2;min-height:54px}
+.uhr{width:min(100%,250px)}
+.uhr circle{fill:#fff;stroke:var(--ink);stroke-width:6}.uhr text{font:800 20px Flinki,sans-serif;fill:var(--ink);text-anchor:middle}
+.uhr line{stroke:var(--ink);stroke-linecap:round}.uhr .klein{stroke-width:9;stroke:#d9691a}.uhr .gross{stroke-width:5}.uhr .mitte{fill:var(--ink)}
+.laden{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;width:100%}
+.ware,.glas{position:relative;width:112px;height:112px}
+.ware img,.glas img{width:100%;height:100%;object-fit:contain}
+.ware b,.glas b{position:absolute;bottom:-8px;inset-inline-end:-10px;min-width:42px;height:42px;padding:0 8px;border:var(--line);border-radius:12px;background:#fff;font-size:24px;line-height:36px}
+.theke{flex:1 1 190px;max-width:330px;min-height:112px;border:3px dashed var(--ink);border-radius:18px;background:#fff;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:8px}
+.theke em{font-style:normal;font-size:17px}
+.muenze{width:62px;height:62px;padding:0;border-radius:50%;background:#ffc93d;font-size:26px;font-weight:800;line-height:1;box-shadow:inset 0 0 0 4px #ffe48a,0 4px 0 var(--ink)}
+.muenze.m1,.muenze.m2{background:#e9a066;box-shadow:inset 0 0 0 4px #f7c79b,0 4px 0 var(--ink)}
+.theke .muenze{width:48px;height:48px;font-size:21px}
+.einzel img{width:170px;height:170px;object-fit:contain}
+.fakt,.raetsel,.seite p{margin:0;font-size:22px;font-weight:700;line-height:1.35;max-width:26em;text-wrap:pretty}
+.raetsel{font-size:27px}
+.seite{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:center;text-align:start}
+.seite img{width:100%;max-height:280px;object-fit:contain;border-radius:20px}
+#answers.a-pattern button,#answers.a-missing button,#answers.a-food button,#answers.a-who button{background:var(--cream);height:112px;display:grid;place-items:center;padding:8px}
+#answers button>img{width:100%;height:100%;object-fit:contain;min-height:0}
+#answers.a-home button{height:124px;padding:0;overflow:hidden;background:var(--cream)}
+#answers.a-home button>img{object-fit:cover}
+#answers.a-need{grid-template-columns:repeat(2,minmax(0,1fr))}
+#answers.a-quiz button{background:var(--cream);display:grid;grid-template-rows:84px auto;justify-items:center;align-content:start;gap:6px;padding:10px 6px}
+#answers small{font-size:19px;font-weight:800;line-height:1.15}
+#answers.a-clock button{font-size:32px}
+#answers button.right{background:var(--yes)!important}
+#answers button.no>img{opacity:.35}
+
+#wald{grid-column:1/-1;justify-self:center;width:min(100%,82vh,900px)}
+#wald~*{display:none}
+#waldBild{position:relative;aspect-ratio:1368/1268;border:var(--line);border-radius:28px;overflow:hidden;background:url(img/wald.webp) center/cover}
+#waldBild img{position:absolute;height:auto}
+#dazu{display:flex;align-items:center;gap:14px;min-height:84px;padding:8px 20px;background:#fff;font-size:21px;font-weight:800}
+#dazu img{width:60px;height:60px;object-fit:contain}
+
+@media(max-width:640px){
+ .wald #who{display:none}
+ #extra{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+ #extra button,#games button{min-height:56px;font-size:clamp(15px,4.4vw,18px);padding:5px 8px;gap:7px}
+ #extra img{width:34px;height:34px}
+ #tabs{gap:4px}#tabs button{font-size:13px;border-width:2px}#tabs img{width:32px;height:32px}
+ .home h1{display:none}
+ .home #pose{width:92px}
+ #feld{padding:14px 10px;min-height:220px;gap:13px}
+ .steine{gap:28px 4px}.steine button{width:42px;height:38px;font-size:18px}.steine button img{width:44px}
+ .muster img,.luecke{width:46px;height:46px}.muster{gap:8px}
+ .muster.gross img,.muster.gross .luecke{width:72px;height:72px}
+ .kugel{min-width:52px;height:52px;font-size:24px}.ziel span{width:44px;height:48px;line-height:42px;font-size:22px}.reihe{gap:7px}
+ .uhr{width:200px}.einzel img{width:130px;height:130px}
+ .seite{grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px}.seite img{max-height:190px;width:auto;max-width:100%}
+ .fakt,.seite p{font-size:19px}.raetsel{font-size:23px}
+ #answers small{font-size:16px}
+ #answers.a-clock button{font-size:26px}
+ .karten.k12{grid-template-columns:repeat(4,minmax(0,74px));gap:7px}
+}

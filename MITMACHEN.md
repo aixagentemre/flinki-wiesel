@@ -11,7 +11,7 @@ Danke, dass du helfen willst! *English: issues and pull requests in English are 
 ## Eine neue Sprache hinzufügen
 
 1. In `spielen/sprachen.js` den Block `en` kopieren und als Schlüssel den zweistelligen Sprachcode nehmen, z. B. `fr`.
-2. Alle Texte übersetzen. `dir` ist `rtl` für Sprachen, die von rechts nach links laufen.
+2. Alle Texte übersetzen, auch den Block in `spielen/wissen.js`. `dir` ist `rtl` für Sprachen, die von rechts nach links laufen.
 3. **`words` nicht übersetzen, sondern neu auswählen.** Es zählen nur Wörter, bei denen man den ersten Buchstaben klar hört. Auf Deutsch fehlt deshalb zum Beispiel „Schlüssel“, denn man hört „Sch“ und kein S. Mindestens 10 Wörter.
 4. In `avoid` Buchstaben eintragen, die gleich oder ähnlich klingen, auf Englisch etwa C und K.
 5. `npm test` ausführen. Der Test meldet fehlende Texte und falsche Anfangsbuchstaben.
@@ -19,6 +19,18 @@ Danke, dass du helfen willst! *English: issues and pull requests in English are 
 7. Braucht die Sprache eine andere Schrift als Latein oder Arabisch, bitte vorher ein Issue öffnen.
 
 KI darf beim Entwurf helfen. Solange kein Muttersprachler geprüft hat, bleibt `checked: false`.
+
+## Ein neues Spiel hinzufügen
+
+1. In `spielen/aufgaben.js` in `neu()` eine Aufgabe erzeugen.
+2. Hat das Spiel eine eigene Bedienung, in `spielen/spiele.js` einen Block mit `feld` und `klick` anlegen. Oben in der Datei steht, was es gibt.
+3. In `spielen/app.js` bei `BEREICHE` eintragen.
+4. In `spielen/sprachen.js` drei Texte pro Sprache ergänzen: Name (`n_…`), Frage (`q…`) und Tipp (`h…`).
+5. In `test/aufgaben.test.js` prüfen, dass jede Aufgabe lösbar ist.
+
+## Fakten ergänzen
+
+Texte über Geld und Tiere stehen in `spielen/wissen.js`. Bitte nur eintragen, was stimmt, und im Pull Request die Quelle nennen. Beim Geld gilt: erklären, nie zum Kaufen auffordern, keine Marken, keine Währung bevorzugen.
 
 ## Regeln, die immer gelten
 
