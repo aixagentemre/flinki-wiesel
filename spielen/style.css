@@ -74,7 +74,7 @@ h1{margin:0 0 12px;font-size:clamp(38px,6vw,58px);font-weight:800;line-height:1;
 
 #end{display:grid;gap:14px;justify-items:center;background:var(--cream);border:var(--line);border-radius:28px;padding:28px 18px}
 #won{display:flex;gap:4px;justify-content:center}
-#won img{width:min(18vw,72px);min-width:0;object-fit:contain}
+#won img{width:min(14vw,72px);min-width:0;object-fit:contain}
 #end button{width:min(100%,320px);min-height:64px;font-size:25px;font-weight:800}
 #again{background:var(--orange)}
 footer{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font-size:15px;font-weight:700}
@@ -272,3 +272,25 @@ img.neu{animation:hop .5s 2}
  #druck>footer{display:block;margin-top:9mm;font-size:8pt;transform:rotate(180deg);text-align:start}
 }
 @media(max-width:420px){#stars{gap:1px;min-width:0}#stars img{width:20px;height:20px}}
+
+/* Klasse wählen */
+#klassen{display:grid;gap:12px}
+#klassen button{display:flex;align-items:center;gap:16px;min-height:76px;padding:8px 18px;font-size:25px;font-weight:800;line-height:1.1;text-align:start}
+#klassen button>span{display:grid;gap:4px}#klassen small{font-size:17px;font-weight:600}
+#klassen img{width:52px;height:52px;object-fit:contain;flex:none}
+#klassen [aria-pressed=true]{background:var(--yes)}
+#level{padding:0;background:none}
+#stufe{display:flex;align-items:center;gap:12px;width:100%;height:auto;min-height:58px;padding:6px 16px;text-align:start;border-radius:18px}
+#stufe img{width:36px;height:36px;object-fit:contain}#stufe small{margin-inline-start:auto;font-size:16px;font-weight:600;text-decoration:underline}
+#andere{display:grid;gap:3px;justify-items:center;padding:8px 14px;background:var(--yes);line-height:1.15}#andere small{font-size:17px;font-weight:600}
+/* Aufgaben für Größere */
+#answers.vier{grid-template-columns:repeat(4,minmax(0,1fr))}
+#answers.vier button{font-size:34px}
+#answers.two.zahlen button{min-height:170px}.zahl{font-size:60px;line-height:1}
+.summe.gross{font-size:52px}.platz{display:inline-block;min-width:1.5em;border:3px dashed var(--ink);border-radius:14px;background:#fff;text-align:center}
+.karten b.mal{font-size:27px;white-space:nowrap}
+.muenze.m20,.muenze.m50,.muenze.m100{width:84px;border-radius:12px;background:#a9dc72;box-shadow:inset 0 0 0 4px #d3f0ae,0 4px 0 var(--ink)}
+.theke .m20,.theke .m50,.theke .m100{width:62px}
+[hidden]{display:none!important}
+@media(max-width:640px){#klassen{gap:9px}#klassen button{min-height:66px;font-size:21px;padding:6px 12px;gap:12px}#klassen small{font-size:15px}#klassen img{width:42px;height:42px}
+ #answers.vier{gap:8px}#answers.vier button{font-size:27px}.summe.gross{font-size:38px}.karten b{font-size:30px}.karten b.mal{font-size:20px}.zahl{font-size:46px}#answers.two.zahlen button{min-height:140px}}

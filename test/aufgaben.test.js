@@ -3,20 +3,22 @@ const A = require('../spielen/aufgaben.js'), SPRACHEN = require('../spielen/spra
 const wurzel = path.join(__dirname, '..', 'spielen');
 const bild = b => assert.ok(fs.existsSync(path.join(wurzel, 'img', b + '.webp')), 'Bild fehlt: ' + b);
 const EINFACH = ['count', 'plus', 'minus', 'compare', 'row', 'times', 'letter'];
-const NEU = ['hop', 'sort', 'pattern', 'mirror', 'missing', 'pairs', 'melody', 'spell', 'clock', 'shop', 'save', 'need', 'food', 'home', 'who', 'change', 'legs', 'eggs'];
-const jede = (spiele, f) => { for (const [code, s] of Object.entries(SPRACHEN)) for (const g of spiele) for (const max of [5, 10, 20]) for (let i = 0; i < 250; i++) { const t = A.neu(g, max, s, code); f(t, g, max, s, JSON.stringify({ code, max, t })); } };
+const NEU = ['hop', 'sort', 'pattern', 'mirror', 'missing', 'pairs', 'melody', 'spell', 'clock', 'shop', 'save', 'need', 'food', 'home', 'who', 'change', 'legs', 'eggs', 'div', 'gap', 'text'];
+const jede = (spiele, f) => { for (const [code, s] of Object.entries(SPRACHEN)) for (const g of spiele) for (const max of [5, 10, 20, 100, 1000]) for (let i = 0; i < 250; i++) { const t = A.neu(g, max, s, code); f(t, g, max, s, JSON.stringify({ code, max, t })); } };
 
 test('Jede Aufgabe mit Antworten hat genau eine richtige', () => jede([...EINFACH, ...NEU], (t, g, max, s, wo) => {
   if (!t.options) return;
   assert.equal(t.options.filter(o => o === t.r).length, 1, wo);
-  assert.equal(new Set(t.options).size, ['compare', 'need', 'eggs'].includes(g) ? 2 : 3, wo);
+  assert.equal(new Set(t.options).size, t.options.length, wo);
+  assert.ok(['compare', 'need', 'eggs'].includes(g) ? t.options.length === 2 : max > 20 ? t.options.length >= 3 : t.options.length === 3, wo);
+  if (typeof t.r === 'number') assert.ok(t.options.every(o => Number.isInteger(o) && o >= 0), wo);
 }));
 test('Rechenspiele stimmen', () => jede(EINFACH, (t, g, max, s, wo) => {
   if (g === 'plus') assert.ok(t.a + t.b === t.r && t.r <= max && t.a > 0 && t.b > 0, wo);
   if (g === 'minus') assert.ok(t.a - t.b === t.r && t.r > 0 && t.a <= max, wo);
   if (g === 'times') assert.equal(t.a * t.b, t.r, wo);
-  if (g === 'row') assert.ok(t.a >= 1 && t.a + 3 <= max && t.r === t.a + t.b, wo);
-  if (g === 'compare') assert.ok(t.a !== t.b && Math.min(t.a, t.b) >= 1 && Math.max(t.a, t.b) <= 12 && t[t.r] === Math.max(t.a, t.b), wo);
+  if (g === 'row') assert.ok(t.a >= 1 && t.a + 3 * (t.lo || 1) <= max && t.r === t.a + t.b * (t.lo || 1), wo);
+  if (g === 'compare') assert.ok(t.a !== t.b && Math.min(t.a, t.b) >= 1 && Math.max(t.a, t.b) <= (max > 20 ? max : 12) && t[t.r] === Math.max(t.a, t.b), wo);
   if (g === 'letter') for (const p of s.avoid) assert.ok(!p.every(b => t.options.includes(b)), wo);
 }));
 test('Neue Spiele sind lösbar', () => jede(NEU, (t, g, max, s, wo) => {
@@ -33,6 +35,9 @@ test('Neue Spiele sind lösbar', () => jede(NEU, (t, g, max, s, wo) => {
   if (g === 'clock') assert.ok(t.options.every(o => o >= 60 && o < 780), wo);
   if (g === 'shop') assert.ok(t.a >= 1 && t.a <= max, wo);
   if (g === 'save') assert.ok(t.r > 0 && t.a + t.r === t.b, wo);
+  if (g === 'div') assert.ok(t.a % t.b === 0 && t.r === t.a / t.b && t.r > 1 && (max < 100 || t.a <= max), wo);
+  if (g === 'gap') assert.ok(t.r === t.b && t.b > 0 && (t.op === 'times' ? t.a * t.b : t.a + t.b) <= max, wo);
+  if (g === 'text') assert.ok(Number.isInteger(t.r) && t.r > 0 && t.r <= max && s.sachen[t.word](t.a, t.b).includes(t.a), wo);
   if (g === 'change') assert.ok(t.r > 0 && t.b > 0 && t.b + t.r === t.a && t.a <= max, wo);
   if (g === 'legs') assert.equal(W.TIERE[t.word].beine, t.r, wo);
   if (g === 'food') assert.ok(!W.TIERE[t.word].nicht.includes(t.r), wo);
@@ -79,9 +84,21 @@ test('Alle Sprachen sind vollständig, alle Bilder vorhanden', () => {
   W.ORTE.forEach(o => bild('ort-' + o)); A.DINGE.forEach(bild); Object.keys(W.BEDARF).forEach(bild);
 });
 test('Arbeitsblätter haben genug verschiedene Aufgaben', () => {
-  for (const [code, s] of Object.entries(SPRACHEN)) for (const max of [5, 10, 20]) for (const [g, n] of [['plus', 8], ['minus', 8], ['times', 4], ['count', 5], ['letter', 10]]) {
+  for (const [code, s] of Object.entries(SPRACHEN)) for (const max of [5, 10, 20, 100, 1000]) for (const [g, n] of [['plus', 8], ['minus', 8], ['times', max === 5 ? 1 : 4], ['count', 5], ['letter', 10]]) {
     const b = A.blatt(g, n, max, s, code); assert.equal(b.length, n, code + g + max);
   }
+});
+test('Jede Klasse hat genug passende Spiele, Klassen steigen an', () => {
+  for (const [max] of A.KLASSEN) assert.ok(['plus', 'minus', 'compare', 'row', 'hop', 'sort'].every(g => A.passt(g, max)));
+  assert.ok(!A.passt('times', 5) && !A.passt('count', 100) && A.passt('div', 100) && !A.passt('div', 20));
+  for (const s of Object.values(SPRACHEN)) { assert.equal(s.klassen.length, A.KLASSEN.length); assert.equal(s.sachen.length, 6); }
+});
+test('Aufnahmen passen zu Dateien und Texten', () => {
+  const { dateien, saetze } = require('../spielen/stimme.js').de, sw = fs.readFileSync(path.join(wurzel, 'sw.js'), 'utf8');
+  for (const d of dateien) { assert.ok(fs.existsSync(path.join(wurzel, 'stimme', d)), d); assert.ok(sw.includes(d.slice(3, -4)), d); }
+  for (const [t, [d, von, lang]] of Object.entries(saetze)) assert.ok(dateien[d] && von >= 0 && lang > .2 && lang < 25, t);
+  const s = SPRACHEN.de, fehlt = [s.hello, s.done, s.bye, ...s.yes, ...Object.keys(s).filter(k => /^[qh][A-Z]/.test(k)).map(k => s[k])].filter(t => !saetze[t]);
+  assert.deepEqual(fehlt, [], 'Satz geändert? Dann neu aufnehmen oder den Eintrag in stimme.js löschen');
 });
 test('Offline-Liste enthält alle Dateien', () => {
   const quelle = fs.readFileSync(path.join(wurzel, 'sw.js'), 'utf8'), liste = quelle.match(/`([^`]+)`\.split/)[1].split(/\s+/);

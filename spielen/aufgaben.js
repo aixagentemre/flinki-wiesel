@@ -5,16 +5,20 @@ const Aufgaben = (() => {
   const ABSTAND = [1, 3, 7]; // Tage bis zur nächsten Wiederholung
   const BILDER = ['apfel', 'erdbeere', 'eichel', 'stern', 'pilz', 'blume'];
   const DINGE = ['apfel', 'erdbeere', 'stern', 'sonne', 'mond', 'haus', 'ball', 'fisch', 'katze', 'baum', 'buch', 'schluessel', 'ente', 'zitrone', 'igel', 'hase', 'frosch', 'pilz', 'blume', 'vogel', 'schmetterling'];
-  const MUENZEN = [1, 2, 5, 10];
-  const MERKBAR = ['count', 'plus', 'minus', 'compare', 'row', 'times', 'letter', 'own', 'hop', 'clock', 'shop', 'save', 'spell', 'food', 'home', 'who', 'need', 'quiz', 'change', 'legs', 'eggs'];
+  const MUENZEN = [1, 2, 5, 10, 20, 50, 100];
+  // Klassen: größte Zahl und Alter. Spiele, die nicht in jeder Klasse passen, stehen in NUR (erste, letzte Klasse)
+  const KLASSEN = [[5, 4, 5], [10, 5, 6], [20, 6, 7], [100, 7, 8], [1000, 8, 9]];
+  const NUR = { count: [0, 2], letter: [0, 2], times: [1, 4], spell: [1, 4], clock: [1, 4], change: [1, 4], gap: [2, 4], text: [2, 4], div: [3, 4] };
+  const passt = (g, max) => { const [von, bis] = NUR[g] || [0, 4], k = stufe(max); return k >= von && k <= bis; };
+  const MERKBAR = ['count', 'plus', 'minus', 'compare', 'row', 'times', 'letter', 'own', 'hop', 'clock', 'shop', 'save', 'spell', 'food', 'home', 'who', 'need', 'quiz', 'change', 'legs', 'eggs', 'gap', 'text', 'div'];
   const zahl = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const eins = l => l[zahl(0, l.length - 1)];
   const mische = l => { const x = [...l]; for (let i = x.length - 1; i > 0; i--) { const j = zahl(0, i); [x[i], x[j]] = [x[j], x[i]]; } return x; };
-  const stufe = max => max <= 5 ? 0 : max <= 10 ? 1 : 2;
+  const stufe = max => max <= 5 ? 0 : max <= 10 ? 1 : max <= 20 ? 2 : max <= 100 ? 3 : 4;
 
   // Zwei falsche Zahlen in der Nähe der richtigen
   function zahlen(r) {
-    const weg = r > 20 ? [-10, -2, -1, 1, 2, 10] : [-3, -2, -1, 1, 2, 3];
+    const weg = r > 100 ? [-100, -10, -1, 1, 10, 100] : r > 20 ? [-10, -2, -1, 1, 2, 10] : [-3, -2, -1, 1, 2, 3];
     return [r, ...mische(weg.map(d => r + d).filter(n => n >= (r === 0 ? 0 : 1))).slice(0, 2)].sort((x, y) => x - y);
   }
   function buchstaben(r, sprache) {
@@ -37,7 +41,9 @@ const Aufgaben = (() => {
     const x = { ...t, pic: t.pic || eins(BILDER) };
     switch (t.g) {
       case 'count': x.r = t.a; break;
-      case 'row': x.r = t.a + t.b; break;
+      case 'row': x.r = t.a + t.b * (t.lo || 1); break; // lo = Schrittweite
+      case 'gap': x.r = t.b; break; // a ? = Ergebnis, gesucht ist b
+      case 'text': x.r = ergebnis(t); break;
       case 'save': x.r = t.b - t.a; break; // a gespart, b Preis
       case 'change': x.r = t.a - t.b; break; // a bezahlt, b Preis
       case 'legs': { x.r = W.TIERE[t.word].beine; x.options = [x.r, ...mische([0, 2, 4, 6, 8].filter(n => n !== x.r)).slice(0, 2)].sort((p, q) => p - q); return x; }
@@ -60,45 +66,75 @@ const Aufgaben = (() => {
     return x;
   }
 
+  // Größere Kinder bekommen vier statt drei Zahlen zur Wahl, damit Raten sich nicht lohnt
   function neu(g, max, sprache, code) {
-    const unten = max > 10 ? 6 : 1, s = stufe(max);
+    const t = bau(g, max, sprache, code);
+    if (stufe(max) > 2 && typeof t.r === 'number' && t.options?.length === 3 && !['legs', 'clock'].includes(g)) {
+      const mehr = mische([-20, -10, -5, -2, -1, 1, 2, 5, 10, 20].map(d => t.r + d).filter(n => n > 0 && !t.options.includes(n)))[0];
+      if (mehr) t.options = [...t.options, mehr].sort((x, y) => x - y);
+    }
+    return t;
+  }
+  function bau(g, max, sprache, code) {
+    const s = stufe(max), unten = [1, 1, 6, 21, 101][s], p = Math.min(s, 2); // p: für Spiele mit drei Formen
     const f = t => fertig({ g, ...t }, sprache);
     switch (g) {
-      case 'count': return f({ a: zahl(unten, max) });
-      case 'plus': { const r = zahl(Math.max(2, unten), max), a = zahl(1, r - 1); return f({ op: g, a, b: r - a }); }
-      case 'minus': { const a = zahl(Math.max(2, unten), max); return f({ op: g, a, b: zahl(1, a - 1) }); }
+      case 'count': return f({ a: zahl(s > 1 ? 6 : 1, Math.min(max, 20)) });
+      case 'plus': { const r = zahl(Math.max(2, unten), max), rand = [1, 1, 1, 5, 25][s], a = zahl(rand, r - rand); return f({ op: g, a, b: r - a }); }
+      case 'minus': { const a = zahl(Math.max(2, unten), max); const rand = [1, 1, 1, 3, 25][s]; return f({ op: g, a, b: zahl(rand, a - rand) }); }
       case 'compare': {
+        if (s > 2) { // ähnliche Zahlen, oft mit vertauschten Ziffern
+          const x = zahl(1, 9), y = zahl(1, 8), z = y >= x ? y + 1 : y, h = s === 4 ? zahl(1, 9) * 100 : 0;
+          return f(Math.random() < .6 ? { a: h + 10 * x + z, b: h + 10 * z + x } : { a: h + 10 * x + z, b: h + 10 * x + (z > 1 ? z - 1 : z + 1) });
+        }
         const m = Math.min(max, 12), a = zahl(1, m), d = zahl(1, max > 5 ? 3 : 2) * (Math.random() < .5 ? -1 : 1);
         return f({ a, b: a + d < 1 || a + d > m ? a - d : a + d });
       }
-      case 'row': return f({ a: zahl(1, max - 3), b: zahl(0, 3) }); // Reihe a…a+3, Lücke an Stelle b
+      case 'row': if (s > 2) { const lo = eins(s === 3 ? [2, 3, 5, 10] : [4, 25, 50, 100]); return f({ a: lo * zahl(1, Math.floor(max / lo) - 3), b: zahl(0, 3), lo }); }
+        return f({ a: zahl(1, max - 3), b: zahl(0, 3) }); // Reihe a…a+3, Lücke an Stelle b
       case 'times': {
-        const [x, y] = s === 0 ? [3, 3] : s === 1 ? [5, 5] : [10, 10];
-        return f({ op: g, a: zahl(s === 0 ? 1 : 2, x), b: zahl(s === 2 ? 2 : 1, y) });
+        if (s === 4) return f(Math.random() < .5 ? { op: g, a: zahl(3, 9), b: zahl(11, 19) } : { op: g, a: zahl(2, 9), b: 10 * zahl(2, 9) });
+        const [x, y] = [[3, 3], [3, 5], [5, 5], [10, 10]][s];
+        return f({ op: g, a: zahl(s < 2 ? 1 : 2, x), b: zahl(s === 3 ? 2 : 1, y) });
+      }
+      case 'div': { const b = zahl(2, 10), r = s === 4 ? zahl(6, 25) : zahl(2, 10); return f({ op: g, a: b * r, b }); }
+      // Platzhalter: 7 + ? = 15, in der 3. Klasse auch 6 · ? = 42
+      case 'gap': {
+        if (s === 4 && Math.random() < .5) return f({ op: 'times', a: zahl(3, 9), b: zahl(3, 9) });
+        const r = zahl(s < 2 ? 3 : unten, max), rand = [1, 1, 2, 5, 25][s], a = zahl(rand, r - rand); return f({ op: 'plus', a, b: r - a });
+      }
+      // Sachaufgabe: word ist die Nummer der Geschichte (siehe sachen in sprachen.js)
+      case 'text': {
+        const word = zahl(0, s > 2 ? 5 : 2), op = ['plus', 'minus', 'minus', 'times', 'div', 'times'][word], t = neu(op, op === 'times' && s === 4 ? 1000 : max, sprache, code);
+        return f({ op, a: t.a, b: t.b, word });
       }
       case 'letter': return f({ lang: code, word: eins(Object.keys(sprache.words)) });
 
       // Flinki hüpft auf Steinen von a aus b Schritte vor oder zurück
       case 'hop': {
-        const lo = s === 2 ? 10 : 0, hi = s === 0 ? 6 : lo + 10, b = zahl(1, s === 0 ? 3 : 5);
+        const lo = s === 4 ? 10 * zahl(10, 98) : s === 3 ? 10 * zahl(2, 9) : s === 2 ? 10 : 0, hi = s === 0 ? 6 : lo + 10, b = zahl(1, s === 0 ? 3 : 5);
         const vor = Math.random() < (s === 0 ? .7 : .5);
         return f({ op: vor ? 'plus' : 'minus', a: vor ? zahl(lo, hi - b) : zahl(lo + b, hi), b, lo, hi });
       }
-      case 'sort': return { g, nums: mische(Array.from({ length: [6, 12, 30][s] }, (_, i) => i + 1)).slice(0, 4 + s) };
+      case 'sort': return { g, nums: mische(Array.from({ length: [6, 12, 30, 100, 1000][s] }, (_, i) => i + 1)).slice(0, Math.min(6, 4 + s)) };
       case 'pattern': {
-        const form = eins([['AB', 'AAB'], ['AAB', 'ABB', 'ABC'], ['ABC', 'AABB', 'ABAC']][s]);
+        const form = eins([['AB', 'AAB'], ['AAB', 'ABB', 'ABC'], ['ABC', 'AABB', 'ABAC'], ['ABAC', 'AABC', 'ABCB'], ['ABAC', 'AABC', 'ABCB', 'ABBC']][s]);
         const p = mische(DINGE).slice(0, 4), lang = form.length * 2 + zahl(0, form.length - 1);
         const seq = Array.from({ length: lang + 1 }, (_, i) => p['ABC'.indexOf(form[i % form.length])]);
         const r = seq.pop(), falsch = [...new Set([...seq, ...p])].filter(x => x !== r).slice(0, 2);
         return { g, seq, r, options: mische([r, ...falsch]) };
       }
       case 'mirror': { // linke Hälfte vorgegeben, Zellen als Zeile*Spalten+Spalte
-        const [z, sp, n] = [[3, 2, 2], [4, 3, 4], [5, 3, 6]][s];
+        const [z, sp, n] = [[3, 2, 2], [4, 3, 4], [5, 3, 6], [5, 4, 8], [6, 4, 11]][s];
         return { g, rows: z, cols: sp, cells: mische(Array.from({ length: z * sp }, (_, i) => i)).slice(0, n).sort((x, y) => x - y) };
       }
       case 'missing': { const p = mische(DINGE).slice(0, 3 + s + 2), da = p.slice(0, 3 + s), r = da[0]; return { g, pics: mische(da), rest: mische(da.slice(1)), r, options: mische([r, ...p.slice(-2)]) }; }
       case 'pairs': {
-        const n = [3, 4, 6][s];
+        const n = [3, 4, 6, 6, 6][s];
+        if (s > 2) { // Malaufgabe und Ergebnis
+          const mal = new Map(); while (mal.size < n) { const a = zahl(2, s === 3 ? 5 : 9), b = zahl(2, 9); mal.set(a * b, [a, b]); }
+          return { g, cards: mische([...mal].flatMap(([v, mal]) => [{ v, num: v }, { v, mal }])) };
+        }
         const karten = s === 0 ? mische(DINGE).slice(0, n).flatMap(p => [{ v: p, pic: p }, { v: p, pic: p }])
           : mische(Array.from({ length: s === 1 ? 6 : 9 }, (_, i) => i + 1)).slice(0, n).flatMap(v => { const pic = eins(BILDER); return [{ v, num: v }, { v, pic, menge: v }]; });
         return { g, cards: mische(karten) };
@@ -106,14 +142,14 @@ const Aufgaben = (() => {
       case 'melody': return { g, seq: Array.from({ length: 3 + s }, () => zahl(0, 3)) };
 
       case 'spell': {
-        const alle = Object.keys(sprache.words), passt = alle.filter(k => [...sprache.words[k][0]].length <= [4, 5, 9][s] && [...sprache.words[k][0]].length >= [2, 3, 5][s]);
+        const alle = Object.keys(sprache.words), passt = alle.filter(k => [...sprache.words[k][0]].length <= [4, 5, 9][p] && [...sprache.words[k][0]].length >= [2, 3, 5][p]);
         return f({ lang: code, word: eins(passt.length ? passt : alle) });
       }
-      case 'clock': return f({ a: zahl(1, 12), b: s === 0 ? 0 : s === 1 ? eins([0, 30]) : eins([0, 15, 30, 45]) });
+      case 'clock': return f({ a: zahl(1, 12), b: s === 0 ? 0 : s === 1 ? eins([0, 30]) : s === 2 ? eins([0, 15, 30, 45]) : 5 * zahl(1, 11) });
 
-      case 'shop': return f({ a: zahl(s === 0 ? 2 : s === 1 ? 4 : 11, max), pic: eins(['brot', 'apfel', 'ball', 'buch', 'eisbecher', 'jacke']) });
-      case 'save': { const b = zahl(s === 0 ? 3 : s === 1 ? 5 : 11, max); return f({ a: zahl(1, b - 1), b, pic: eins(['ball', 'buch', 'jacke']) }); }
-      case 'change': { const a = [5, 10, 20][s]; return f({ a, b: zahl(s === 2 ? 11 : 1, a - 1), pic: eins(['brot', 'apfel', 'ball', 'buch', 'eisbecher', 'jacke']) }); }
+      case 'shop': return f({ a: s === 4 ? zahl(101, 499) : zahl([2, 4, 11, 21][s], max), pic: eins(['brot', 'apfel', 'ball', 'buch', 'eisbecher', 'jacke']) });
+      case 'save': { const b = s === 4 ? 10 * zahl(11, 100) : zahl([3, 5, 11, 30][s], max); return f({ a: s === 4 ? 10 * zahl(3, b / 10 - 3) : zahl(1, b - 1), b, pic: eins(['ball', 'buch', 'jacke']) }); }
+      case 'change': { const a = [5, 10, 20, eins([50, 100]), eins([200, 500, 1000])][s]; return f({ a, b: zahl([1, 1, 11, 12, 101][s], a - 1), pic: eins(['brot', 'apfel', 'ball', 'buch', 'eisbecher', 'jacke']) }); }
       // Erst die Gruppe wählen, sonst wäre die Antwort fast immer dieselbe
       case 'legs': { const n = eins([0, 2, 2, 4, 4, 6, 6]); return f({ word: eins(Object.keys(W.TIERE).filter(k => W.TIERE[k].beine === n)) }); }
       case 'eggs': { const ja = Math.random() < .5; return f({ word: eins(Object.keys(W.TIERE).filter(k => !!W.TIERE[k].ei === ja)) }); }
@@ -162,6 +198,6 @@ const Aufgaben = (() => {
     return liste;
   }
 
-  return { blatt, neu, fertig, geschichte, lies, merke, faellig, id, TAG, MUENZEN, DINGE };
+  return { KLASSEN, passt, stufe, blatt, neu, fertig, geschichte, lies, merke, faellig, id, TAG, MUENZEN, DINGE };
 })();
 if (typeof module !== 'undefined') module.exports = Aufgaben;

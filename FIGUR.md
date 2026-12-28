@@ -16,3 +16,7 @@ Wer eine eigene Version veröffentlicht, ersetzt bitte Namen und Bilder.
 Die Bilder wurden mit einer Bild-KI (Google Gemini) erstellt und danach bearbeitet.
 
 *English: The open licenses cover code and exercises, not the character Flinki, the name, the logo or the artwork in `spielen/img/` and `bilder/`. You may use and share the unmodified app, including in schools. Please ask before using Flinki in a modified app, on products or in advertising.*
+
+## Stimme
+
+Die Aufnahmen in `spielen/stimme/` sind eine KI-Stimme, erstellt mit ElevenLabs. Sie gehören zur Figur Flinki und sind wie Name und Bilder nicht unter der freien Lizenz.

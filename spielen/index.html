@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flinki Wiesel</title>
-<meta name="claude:search" content="A free learning game for children around six to eight, led by Flinki, a cartoon weasel teacher in an orange vest. Twenty-five activities in five areas: maths, puzzles, words and clock, money and gold, animals. Hints instead of answers, and a forest that grows with every round. German, English, Turkish and Arabic. A parents' area takes tasks typed from a worksheet. Illustrated sunny forest classroom. Also: Lernspiel, Mathe-App, Rechnen lernen.">
+<meta name="claude:search" content="A free learning game for children around four to nine, led by Flinki, a cartoon weasel teacher in an orange vest. Thirty-four activities in five areas: maths, puzzles, words and clock, money and gold, animals. Hints instead of answers, and a forest that grows with every round. German, English, Turkish and Arabic. A parents' area takes tasks typed from a worksheet. Illustrated sunny forest classroom. Also: Lernspiel, Mathe-App, Rechnen lernen.">
 <meta name="description" content="Kostenlose Lern-App für Kinder, ohne Werbung und ohne Konto.">
 <meta name="theme-color" content="#ff9a3d">
 <link rel="icon" href="img/icon-192.png">
@@ -24,12 +24,13 @@
    <div id="pose"><img id="p-winken" class="on" src="img/winken.webp" alt="Flinki"><img id="p-erklaeren" src="img/erklaeren.webp" alt=""><img id="p-denken" src="img/denken.webp" alt=""><img id="p-jubeln" src="img/jubeln.webp" alt=""></div>
   </section>
   <section id="home"><h1>Flinki Wiesel</h1><div id="extra"></div><div id="tabs"></div><div id="games"></div><div id="level" class="pick"></div></section>
+  <section id="klasse" hidden><div id="klassen"></div></section>
   <section id="play" hidden>
    <div id="card"><div id="things"></div><div id="sum"></div><div id="row"></div><button id="word"></button></div>
    <div id="feld"></div>
    <div id="answers"></div>
   </section>
-  <section id="end" hidden><div id="won"></div><button id="dazu"></button><button id="again"></button><button id="toHome"></button></section>
+  <section id="end" hidden><div id="won"></div><button id="dazu"></button><button id="andere"></button><button id="again"></button><button id="toHome"></button></section>
  <section id="wald" hidden><div id="orte"></div><div id="waldBild" role="img"></div></section>
  </main>
  <footer><span id="note"></span><button id="parents"></button></footer>
@@ -56,6 +57,7 @@
 <script src="wissen.js"></script>
 <script src="aufgaben.js"></script>
 <script src="spiele.js"></script>
+<script src="stimme.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

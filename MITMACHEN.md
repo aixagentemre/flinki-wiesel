@@ -32,6 +32,14 @@ KI darf beim Entwurf helfen. Solange kein Muttersprachler geprüft hat, bleibt `
 
 Texte über Geld und Tiere stehen in `spielen/wissen.js`. Bitte nur eintragen, was stimmt, und im Pull Request die Quelle nennen. Beim Geld gilt: erklären, nie zum Kaufen auffordern, keine Marken, keine Währung bevorzugen.
 
+## Texte ändern, die Flinki spricht
+
+Die deutschen Sätze sind aufgenommen. Änderst du einen, lösche seinen Eintrag in `spielen/stimme.js`. Dann liest das Gerät ihn vor, bis er neu aufgenommen ist.
+
+## Stufen
+
+Die fünf Stufen stehen in `spielen/aufgaben.js` unter `KLASSEN`. Welche Spiele erst ab einer Stufe erscheinen, steht direkt darunter in `NUR`. Was in welcher Klasse drankommt, ist in jedem Land anders. Hinweise von Lehrkräften helfen hier besonders.
+
 ## Regeln, die immer gelten
 
 - keine Werbung, kein Tracking, kein Konto

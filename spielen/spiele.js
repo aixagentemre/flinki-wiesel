@@ -91,7 +91,7 @@ const SPIELFELD = (() => {
         const offen = x.offen || [], da = x.da || [];
         return `<div class="karten k${t.cards.length}">${t.cards.map((c, i) => {
           const auf = offen.includes(i) || da.includes(i) || h.S.solved;
-          const vorn = c.num ? `<b>${h.num(c.num)}</b>` : c.menge ? `<span class="menge m${Math.ceil(Math.sqrt(c.menge))}">${img(c.pic).repeat(c.menge)}</span>` : img(c.pic);
+          const vorn = c.mal ? `<b class="mal">${h.num(c.mal[0])} ${h.mal()} ${h.num(c.mal[1])}</b>` : c.num ? `<b>${h.num(c.num)}</b>` : c.menge ? `<span class="menge m${Math.ceil(Math.sqrt(c.menge))}">${img(c.pic).repeat(c.menge)}</span>` : img(c.pic);
           return knopf(i, auf ? vorn : '', auf ? (da.includes(i) || h.S.solved ? 'da' : 'auf') : 'zu', auf, auf ? '' : h.T().card + ' ' + h.num(i + 1));
         }).join('')}</div>`;
       },
@@ -166,7 +166,7 @@ const SPIELFELD = (() => {
         const liegt = x.liegt || [], summe = liegt.reduce((a, b) => a + b, 0);
         return `<div class="laden"><span class="ware">${img(t.pic)}<b>${h.num(t.a)}</b></span><span class="theke">${liegt.map((m, i) => knopf('weg' + i, h.num(m), 'muenze m' + m, h.S.solved, h.T().takeBack + ' ' + h.num(m))).join('') || `<em>${h.T().putCoins}</em>`}</span></div>
           <div class="summe">${h.num(summe)} / ${h.num(t.a)}</div>
-          <div class="reihe">${Aufgaben.MUENZEN.filter(m => m <= t.a).map(m => knopf('m' + m, h.num(m), 'muenze m' + m, h.S.solved || liegt.length >= 12, h.num(m))).join('')}</div>`;
+          <div class="reihe">${Aufgaben.MUENZEN.filter(m => m <= t.a && (m < 20 || t.a > 20)).map(m => knopf('m' + m, h.num(m), 'muenze m' + m, h.S.solved || liegt.length >= 12, h.num(m))).join('')}</div>`;
       },
       klick(k, t, x, h) {
         x.liegt ||= [];
@@ -180,7 +180,14 @@ const SPIELFELD = (() => {
     },
     save: {
       feld: (t, x, h) => `<div class="laden"><span class="ware">${img(t.pic)}<b>${h.num(t.b)}</b></span><span class="glas">${img('spardose')}<b>${h.num(t.a)}</b></span></div>
-        <div class="punkte geld">${Array.from({ length: t.b }, (_, i) => `<i class="${i < t.a ? 'an' : h.S.solved ? 'neu' : ''}"></i>`).join('')}</div>`
+        <div class="punkte geld" ${t.b > 20 ? 'hidden' : ''}>${Array.from({ length: t.b }, (_, i) => `<i class="${i < t.a ? 'an' : h.S.solved ? 'neu' : ''}"></i>`).join('')}</div>`
+    },
+    gap: {
+      feld(t, x, h) { const mal = t.op === 'times'; return `<div class="summe gross">${h.num(t.a)} ${mal ? h.mal() : '+'} ${h.S.solved ? h.num(t.b) : `<span class="platz">${h.frage}</span>`} = ${h.num(mal ? t.a * t.b : t.a + t.b)}</div>`; }
+    },
+    text: {
+      feld: (t, x, h) => `<p class="raetsel">${h.T().sachen[t.word](h.num(t.a), h.num(t.b))}</p>`,
+      sagt: (t, h) => h.T().sachen[t.word](h.num(t.a), h.num(t.b))
     },
     change: {
       feld: (t, x, h) => `<div class="laden"><span class="ware">${img(t.pic)}<b>${h.num(t.b)}</b></span><span class="gibt"><i class="muenze gross">${h.num(t.a)}</i></span></div>
@@ -222,7 +229,7 @@ const SPIELFELD = (() => {
     quiz: {
       feld: (t, x, h) => `<p class="raetsel">${h.W().story[t.word].q[t.a][0]}</p>`,
       wahl: (n, t, h) => `${img(GESCHICHTEN[t.word].q[t.a][n])}<small>${h.W().story[t.word].q[t.a][n + 1]}</small>`,
-      sagt: (t, h) => h.W().story[t.word].q[t.a][0] + ' ' + t.options.map(n => h.W().story[t.word].q[t.a][n + 1]).join('? ') + '?'
+      sagt: (t, h) => [h.W().story[t.word].q[t.a][0], ...t.options.map(n => h.W().story[t.word].q[t.a][n + 1])]
     }
   };
 })();
